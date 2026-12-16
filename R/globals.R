@@ -1,6 +1,9 @@
 # Variables usadas con tidy evaluation (generado automáticamente)
 utils::globalVariables(c(
     ".data",
+    "RESULTADO_PCR",
+    "SEROTYPE",
+    "SEROTYPE_CONFLICT",
     "1",
     "2",
     "3",
@@ -72,6 +75,7 @@ utils::globalVariables(c(
     "ent_i",
     "entidad",
     "estatus_caso",
+    "DENGUE_SER_NS1",
     "ESTATUS_CASO",
     "estimados",
     "FEC_INGRESO",
