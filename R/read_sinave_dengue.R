@@ -75,8 +75,8 @@ read_sinave_dengue <- function(path,
 
     # Step 5. filter the cases ####
     x <- x |>
-        # residents abroad: 33 United States, 34 other Latin American countries, 35 other countries
-        dplyr::filter(!suppressWarnings(as.integer(CVE_EDO_RES)) %in% 33:35) |>
+        # keep residents of Mexico: state codes 1 to 32 (codes above 32 are other countries)
+        dplyr::filter(suppressWarnings(as.integer(CVE_EDO_RES)) %in% 1:32) |>
         dplyr::filter(suppressWarnings(as.integer(ESTATUS_CASO)) %in% case_status)
 
     if (spatial_resolution %in% c("state", "municipality")) {
