@@ -72,6 +72,7 @@ read_sinave_dengue <- function(path,
     # Step 4. add the missing columns as NA ####
     missing_cols <- base::setdiff(cols_common, names(x))
     for (cl in missing_cols) data.table::set(x, j = cl, value = NA_character_)
+    data.table::setcolorder(x, cols_common)
 
     # Step 5. filter the cases ####
     x <- x |>
