@@ -1,0 +1,25 @@
+url: https://fdzul.github.io/densnv/
+template:
+  bootstrap: 5
+
+articles:
+  - title: English
+    navbar: English
+    contents:
+      - sinave_dataset
+      - cases_locality
+      - graphs
+      - heatmaps
+      - animated_maps
+      - reproduction_number
+      - active_foci
+  - title: Español
+    navbar: Español
+    contents:
+      - base_datos_sinave
+      - casos_localidad
+      - graficos
+      - mapas_de_calor
+      - mapas_animados
+      - numero_reproductivo
+      - focos_activos

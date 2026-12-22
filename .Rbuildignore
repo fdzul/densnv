@@ -11,3 +11,4 @@
 ^README\.es\.Rmd$
 ^README\.es\.md$
 ^vignettes/.*\.Rmd\.orig$
+^_pkgdown\.yml$
