@@ -67,6 +67,14 @@
 #'   It is local information given by the expert (default NULL, not
 #'   evaluated). Used in the diagnosis to tell whether the outbreak exceeds
 #'   the operational capacity (barrido vs operativo integral).
+#' @param map_engine package used to draw the map: `"mapgl"` (default,
+#'   MapLibre), `"leaflet"` or `"mapview"`. The three maps have the same
+#'   style: five basemaps that can be turned on and off (Esri Dark Gray, Esri
+#'   Light Gray, OpenStreetMap, World Imagery, OpenTopoMap), the layers of the
+#'   analysis in a collapsible control, the same colours, legend and popups.
+#'   The mapgl map opens with the Positron style of OpenFreeMap; the leaflet
+#'   and mapview maps open with Esri Light Gray. None of them needs an API
+#'   key.
 #' @param print_map logical. If TRUE (default) the map is printed; FALSE is
 #'   useful in loops over several localities or dates (the map is still
 #'   returned in `map`).
@@ -176,7 +184,8 @@
 #'
 #' @return a list (invisibly) with:
 #' \describe{
-#'   \item{map}{interactive map (mapgl), also printed.}
+#'   \item{map}{interactive map (mapgl, leaflet or mapview, by `map_engine`),
+#'     also printed.}
 #'   \item{foci}{sf with one row per active focus: type (new/persistent),
 #'     cases, recent cases (in the window), confirmed cases, Knox pairs,
 #'     expected pairs and RR, p-value, Holm p-value and significance, first and last
@@ -303,6 +312,7 @@ mp_active_foci <- function(geocoded_dataset,
                            capacity_cases = NULL,
                            coverage_min = NULL,
                            foci_min = 0.9,
+                           map_engine = c("mapgl", "leaflet", "mapview"),
                            print_map = TRUE,
                            save = FALSE,
                            dir = "./"){
@@ -310,6 +320,7 @@ mp_active_foci <- function(geocoded_dataset,
     # Step 0. checks ####
     method <- match.arg(method)
     place  <- match.arg(place)
+    map_engine <- match.arg(map_engine)
     need <- c("long", "lat", "ESTATUS_CASO", "FEC_INI_SIGNOS_SINT")
     falta <- setdiff(need, names(geocoded_dataset))
     if(length(falta) > 0){
@@ -839,26 +850,6 @@ mp_active_foci <- function(geocoded_dataset,
         "OpenTopoMap"     = list(tiles = "https://a.tile.opentopomap.org/{z}/{x}/{y}.png",
                                  attribution = "&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap (CC-BY-SA)"))
 
-    m <- mapgl::maplibre(style = "https://tiles.openfreemap.org/styles/positron",
-                         bounds = loc,
-                         projection = "mercator")
-
-    for(nm in names(basemaps)){
-        m <- m |>
-            mapgl::add_raster_source(id = paste0("src_", nm),
-                                     tiles = basemaps[[nm]]$tiles,
-                                     tileSize = 256,
-                                     attribution = basemaps[[nm]]$attribution) |>
-            mapgl::add_raster_layer(id = nm,
-                                    source = paste0("src_", nm),
-                                    visibility = "none")
-    }
-
-    m <- m |>
-        mapgl::add_source(id = "area", data = loc) |>
-        mapgl::add_line_layer(id = "ciudad-borde", source = "area",
-                              line_color = "#444444", line_width = 1.2)
-
     # colours of the transmission zone by the Knox test (names = legend labels)
     col_knox <- c("#D7191C", "#FFC300", "#969696")
     names(col_knox) <- c(paste0("Transmisi\u00f3n significativa (Knox, p Holm < ", alpha, ")"),
@@ -886,6 +877,7 @@ mp_active_foci <- function(geocoded_dataset,
                                          "<br>Inicio: ", primer_inicio, " a ", ultimo_inicio,
                                          "<br>Manzanas a controlar: ", manzanas,
                                          "<br>\u00c1rea de control: ", area_control_km2, " km\u00b2"))
+        foci_map <- a_utf8(foci_map)
         # colour of the transmission zone by the Knox test of the focus
         trans_map <- transmission |>
             dplyr::left_join(sf::st_drop_geometry(foci) |>
@@ -897,79 +889,206 @@ mp_active_foci <- function(geocoded_dataset,
                 knox_rr > 1 | (is.na(knox_rr) & knox_pares > 0) ~ "RR > 1",
                 TRUE                                           ~ "RR <= 1")) |>
             dplyr::select(foco, knox_clase)
-        m <- m |>
-            mapgl::add_source(id = "control", data = a_utf8(foci_map)) |>
-            mapgl::add_source(id = "transmision", data = trans_map) |>
-            mapgl::add_source(id = "manzanas", data = blocks_sel |>
-                                  dplyr::select(foco)) |>
-            mapgl::add_fill_layer(id = "control-fill", source = "control",
-                                  fill_color = "#FDAE61", fill_opacity = 0.25,
-                                  popup = "popup") |>
-            mapgl::add_line_layer(id = "control-borde", source = "control",
-                                  line_color = "#F46D43", line_width = 1.5,
-                                  line_dasharray = c(2, 2)) |>
-            mapgl::add_fill_layer(id = "transmision-fill", source = "transmision",
-                                  fill_color = mapgl::match_expr(column = "knox_clase",
-                                                                 values = c("Significativo",
-                                                                            "RR > 1",
-                                                                            "RR <= 1"),
-                                                                 stops = unname(col_knox),
-                                                                 default = "#D7191C"),
-                                  fill_opacity = 0.4) |>
-            mapgl::add_line_layer(id = "manzanas-borde", source = "manzanas",
-                                  line_color = "#7F2704", line_width = 0.6)
     }
 
-    m <- m |>
-        mapgl::add_source(id = "casos", data = cases |> dplyr::select(grupo, popup)) |>
-        mapgl::add_circle_layer(id = "casos-puntos", source = "casos",
-                                circle_radius = mapgl::interpolate(property = "zoom",
-                                                                   values = c(10, 14, 18),
-                                                                   stops = c(2.5, 4, 8)),
-                                circle_color = mapgl::match_expr(column = "grupo",
-                                                                 values = c("Caso en foco",
-                                                                            "Caso previo del foco",
-                                                                            "Caso aislado"),
-                                                                 stops = c("#B2182B", "#F4A582",
-                                                                           "#4D4D4D"),
-                                                                 default = "gray"),
-                                circle_stroke_color = "white",
-                                circle_stroke_width = 0.8,
-                                popup = "popup") |>
-        mapgl::add_categorical_legend(
-            legend_title = paste0("Focos activos al ", format(ref_date, "%d/%m/%Y")),
-            values = c("Caso en foco",
-                       if(method == "st-dbscan") "Caso previo del foco",
-                       "Caso aislado",
-                       if(is.null(knox) || is.null(foci)) paste0("Zona de transmisi\u00f3n (", spatial_scale, " m)")
-                       else names(col_knox),
-                       paste0("Zona de control (+", buffer_m, " m)")),
-            colors = c("#B2182B",
-                       if(method == "st-dbscan") "#F4A582",
-                       "#4D4D4D",
-                       if(is.null(knox) || is.null(foci)) "#D7191C" else unname(col_knox),
-                       "#FDAE61"),
-            patch_shape = "circle",
-            position = "top-left",
-            draggable = TRUE) |>
-        mapgl::add_fullscreen_control(position = "top-left") |>
-        mapgl::add_navigation_control() |>
-        mapgl::add_globe_control() |>
-        mapgl::add_scale_control(position = "bottom-left") |>
-        # basemaps and layers in one collapsible window
-        mapgl::add_layers_control(
-            position = "top-right",
-            collapsible = TRUE,
-            layers = c(
-                # basemaps (each label = its layer id)
-                as.list(stats::setNames(names(basemaps), names(basemaps))),
-                # layers of the function, with readable labels
-                list("L\u00edmite de la localidad" = "ciudad-borde"),
-                if(!is.null(foci)) list(
-                    "Zona de control"      = c("control-fill", "control-borde"),
-                    "Zona de transmisi\u00f3n"  = "transmision-fill",
-                    "Manzanas a controlar" = "manzanas-borde"),
-                list("Casos" = "casos-puntos")))
+    # legend, shared by the three engines
+    leg_title  <- paste0("Focos activos al ", format(ref_date, "%d/%m/%Y"))
+    leg_values <- c("Caso en foco",
+                    if(method == "st-dbscan") "Caso previo del foco",
+                    "Caso aislado",
+                    if(is.null(knox) || is.null(foci)) paste0("Zona de transmisi\u00f3n (", spatial_scale, " m)")
+                    else names(col_knox),
+                    paste0("Zona de control (+", buffer_m, " m)"))
+    leg_colors <- c("#B2182B",
+                    if(method == "st-dbscan") "#F4A582",
+                    "#4D4D4D",
+                    if(is.null(knox) || is.null(foci)) "#D7191C" else unname(col_knox),
+                    "#FDAE61")
+    col_grupo <- c("Caso en foco" = "#B2182B", "Caso previo del foco" = "#F4A582",
+                   "Caso aislado" = "#4D4D4D")
+    col_clase <- c("Significativo" = unname(col_knox[1]), "RR > 1" = unname(col_knox[2]),
+                   "RR <= 1" = unname(col_knox[3]), "Sin prueba" = unname(col_knox[1]))
+    lay_names <- c("L\u00edmite de la localidad",
+                   if(!is.null(foci)) c("Zona de control", "Zona de transmisi\u00f3n",
+                                        "Manzanas a controlar"),
+                   "Casos")
+
+    # Step 6.1. mapgl (MapLibre) ####
+    if(map_engine == "mapgl"){
+        m <- mapgl::maplibre(style = "https://tiles.openfreemap.org/styles/positron",
+                             bounds = loc,
+                             projection = "mercator")
+
+        for(nm in names(basemaps)){
+            m <- m |>
+                mapgl::add_raster_source(id = paste0("src_", nm),
+                                         tiles = basemaps[[nm]]$tiles,
+                                         tileSize = 256,
+                                         attribution = basemaps[[nm]]$attribution) |>
+                mapgl::add_raster_layer(id = nm,
+                                        source = paste0("src_", nm),
+                                        visibility = "none")
+        }
+
+        m <- m |>
+            mapgl::add_source(id = "area", data = loc) |>
+            mapgl::add_line_layer(id = "ciudad-borde", source = "area",
+                                  line_color = "#444444", line_width = 1.2)
+
+        if(!is.null(foci)){
+            m <- m |>
+                mapgl::add_source(id = "control", data = foci_map) |>
+                mapgl::add_source(id = "transmision", data = trans_map) |>
+                mapgl::add_source(id = "manzanas", data = blocks_sel |>
+                                      dplyr::select(foco)) |>
+                mapgl::add_fill_layer(id = "control-fill", source = "control",
+                                      fill_color = "#FDAE61", fill_opacity = 0.25,
+                                      popup = "popup") |>
+                mapgl::add_line_layer(id = "control-borde", source = "control",
+                                      line_color = "#F46D43", line_width = 1.5,
+                                      line_dasharray = c(2, 2)) |>
+                mapgl::add_fill_layer(id = "transmision-fill", source = "transmision",
+                                      fill_color = mapgl::match_expr(column = "knox_clase",
+                                                                     values = c("Significativo",
+                                                                                "RR > 1",
+                                                                                "RR <= 1"),
+                                                                     stops = unname(col_knox),
+                                                                     default = "#D7191C"),
+                                      fill_opacity = 0.4) |>
+                mapgl::add_line_layer(id = "manzanas-borde", source = "manzanas",
+                                      line_color = "#7F2704", line_width = 0.6)
+        }
+
+        m <- m |>
+            mapgl::add_source(id = "casos", data = cases |> dplyr::select(grupo, popup)) |>
+            mapgl::add_circle_layer(id = "casos-puntos", source = "casos",
+                                    circle_radius = mapgl::interpolate(property = "zoom",
+                                                                       values = c(10, 14, 18),
+                                                                       stops = c(2.5, 4, 8)),
+                                    circle_color = mapgl::match_expr(column = "grupo",
+                                                                     values = c("Caso en foco",
+                                                                                "Caso previo del foco",
+                                                                                "Caso aislado"),
+                                                                     stops = c("#B2182B", "#F4A582",
+                                                                               "#4D4D4D"),
+                                                                     default = "gray"),
+                                    circle_stroke_color = "white",
+                                    circle_stroke_width = 0.8,
+                                    popup = "popup") |>
+            mapgl::add_categorical_legend(
+                legend_title = leg_title,
+                values = leg_values,
+                colors = leg_colors,
+                patch_shape = "circle",
+                position = "top-left",
+                draggable = TRUE) |>
+            mapgl::add_fullscreen_control(position = "top-left") |>
+            mapgl::add_navigation_control() |>
+            mapgl::add_globe_control() |>
+            mapgl::add_scale_control(position = "bottom-left") |>
+            # basemaps and layers in one collapsible window
+            mapgl::add_layers_control(
+                position = "top-right",
+                collapsible = TRUE,
+                layers = c(
+                    # basemaps (each label = its layer id)
+                    as.list(stats::setNames(names(basemaps), names(basemaps))),
+                    # layers of the function, with readable labels
+                    list("L\u00edmite de la localidad" = "ciudad-borde"),
+                    if(!is.null(foci)) list(
+                        "Zona de control"      = c("control-fill", "control-borde"),
+                        "Zona de transmisi\u00f3n"  = "transmision-fill",
+                        "Manzanas a controlar" = "manzanas-borde"),
+                    list("Casos" = "casos-puntos")))
+    }
+
+    # Step 6.2. leaflet and mapview: same basemaps, layers, colours and legend ####
+    if(map_engine %in% c("leaflet", "mapview")){
+        add_style <- function(lf){
+            for(nm in names(basemaps)){
+                lf <- leaflet::addTiles(lf, urlTemplate = basemaps[[nm]]$tiles,
+                                        attribution = basemaps[[nm]]$attribution,
+                                        group = nm)
+            }
+            lf <- lf |>
+                leaflet::addLegend(position = "topleft", colors = leg_colors,
+                                   labels = leg_values, title = leg_title,
+                                   opacity = 1) |>
+                leaflet::addScaleBar(position = "bottomleft") |>
+                leaflet::hideGroup(setdiff(names(basemaps), "Esri Light Gray")) |>
+                leaflet::addLayersControl(
+                    baseGroups = names(basemaps),
+                    overlayGroups = lay_names,
+                    position = "topright",
+                    options = leaflet::layersControlOptions(collapsed = TRUE))
+            if(requireNamespace("leaflet.extras", quietly = TRUE)){
+                lf <- leaflet.extras::addFullscreenControl(lf, position = "topleft")
+            }
+            lf
+        }
+    }
+
+    if(map_engine == "leaflet"){
+        bb <- as.numeric(sf::st_bbox(loc))
+        m <- leaflet::leaflet() |>
+            leaflet::addPolygons(data = loc, fill = FALSE, color = "#444444",
+                                 weight = 1.2, group = "L\u00edmite de la localidad")
+        if(!is.null(foci)){
+            m <- m |>
+                leaflet::addPolygons(data = sf::st_transform(foci_map, 4326),
+                                     fillColor = "#FDAE61", fillOpacity = 0.25,
+                                     color = "#F46D43", weight = 1.5, dashArray = "4 4",
+                                     popup = ~popup, group = "Zona de control") |>
+                leaflet::addPolygons(data = sf::st_transform(trans_map, 4326),
+                                     fillColor = unname(col_clase[trans_map$knox_clase]),
+                                     fillOpacity = 0.4, stroke = FALSE,
+                                     group = "Zona de transmisi\u00f3n") |>
+                leaflet::addPolygons(data = sf::st_transform(blocks_sel, 4326),
+                                     fill = FALSE, color = "#7F2704", weight = 0.6,
+                                     group = "Manzanas a controlar")
+        }
+        m <- m |>
+            leaflet::addCircleMarkers(data = cases, radius = 4,
+                                      fillColor = unname(col_grupo[cases$grupo]),
+                                      fillOpacity = 1, color = "white", weight = 0.8,
+                                      popup = ~popup, group = "Casos") |>
+            add_style() |>
+            leaflet::fitBounds(bb[1], bb[2], bb[3], bb[4])
+    }
+
+    if(map_engine == "mapview"){
+        m <- mapview::mapview(loc, alpha.regions = 0, color = "#444444", lwd = 1.2,
+                              layer.name = "L\u00edmite de la localidad",
+                              map.types = "Esri.WorldGrayCanvas", legend = FALSE,
+                              homebutton = FALSE, popup = FALSE, label = FALSE)
+        if(!is.null(foci)){
+            trans_mv <- sf::st_transform(trans_map, 4326) |>
+                dplyr::mutate(knox_clase = factor(knox_clase, levels = names(col_clase)))
+            m <- m +
+                mapview::mapview(sf::st_transform(foci_map, 4326),
+                                 col.regions = "#FDAE61", alpha.regions = 0.25,
+                                 color = "#F46D43", lwd = 1.5,
+                                 popup = foci_map$popup, label = FALSE,
+                                 layer.name = "Zona de control", legend = FALSE,
+                                 homebutton = FALSE) +
+                mapview::mapview(trans_mv, zcol = "knox_clase",
+                                 col.regions = unname(col_clase), alpha.regions = 0.4,
+                                 lwd = 0, layer.name = "Zona de transmisi\u00f3n",
+                                 legend = FALSE, homebutton = FALSE, label = FALSE) +
+                mapview::mapview(sf::st_transform(blocks_sel, 4326),
+                                 alpha.regions = 0, color = "#7F2704", lwd = 0.6,
+                                 layer.name = "Manzanas a controlar", legend = FALSE,
+                                 homebutton = FALSE, popup = FALSE, label = FALSE)
+        }
+        cases_mv <- cases |>
+            dplyr::mutate(grupo = factor(grupo, levels = names(col_grupo)))
+        m <- m +
+            mapview::mapview(cases_mv, zcol = "grupo", col.regions = unname(col_grupo),
+                             color = "white", lwd = 0.8, alpha.regions = 1, cex = 4,
+                             popup = cases$popup, label = FALSE,
+                             layer.name = "Casos", legend = FALSE, homebutton = FALSE)
+        m@map <- add_style(m@map)
+    }
 
     message(if(is.null(foci)) 0 else nrow(foci), " active foci, ",
             nrow(zf), " of ", nrow(z), " cases in foci, ",

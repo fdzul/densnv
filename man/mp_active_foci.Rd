@@ -25,6 +25,7 @@ mp_active_foci(
   capacity_cases = NULL,
   coverage_min = NULL,
   foci_min = 0.9,
+  map_engine = c("mapgl", "leaflet", "mapview"),
   print_map = TRUE,
   save = FALSE,
   dir = "./"
@@ -112,6 +113,15 @@ cases are also considered dispersed over the locality, whatever the
 coverage (default 0.9; safeguard for large cities, where the coverage is
 low even when the transmission covers the whole urban area).}
 
+\item{map_engine}{package used to draw the map: `"mapgl"` (default,
+MapLibre), `"leaflet"` or `"mapview"`. The three maps have the same
+style: five basemaps that can be turned on and off (Esri Dark Gray, Esri
+Light Gray, OpenStreetMap, World Imagery, OpenTopoMap), the layers of the
+analysis in a collapsible control, the same colours, legend and popups.
+The mapgl map opens with the Positron style of OpenFreeMap; the leaflet
+and mapview maps open with Esri Light Gray. None of them needs an API
+key.}
+
 \item{print_map}{logical. If TRUE (default) the map is printed; FALSE is
 useful in loops over several localities or dates (the map is still
 returned in `map`).}
@@ -124,7 +134,8 @@ in `dir` (default FALSE).}
 \value{
 a list (invisibly) with:
 \describe{
-  \item{map}{interactive map (mapgl), also printed.}
+  \item{map}{interactive map (mapgl, leaflet or mapview, by `map_engine`),
+    also printed.}
   \item{foci}{sf with one row per active focus: type (new/persistent),
     cases, recent cases (in the window), confirmed cases, Knox pairs,
     expected pairs and RR, p-value, Holm p-value and significance, first and last

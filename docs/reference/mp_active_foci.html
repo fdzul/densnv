@@ -126,6 +126,7 @@ extrinsic incubation periods (`temporal_scale`).</p>
 <span>  capacity_cases <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  coverage_min <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  foci_min <span class="op">=</span> <span class="fl">0.9</span>,</span>
+<span>  map_engine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mapgl"</span>, <span class="st">"leaflet"</span>, <span class="st">"mapview"</span><span class="op">)</span>,</span>
 <span>  print_map <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  save <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  dir <span class="op">=</span> <span class="st">"./"</span></span>
@@ -258,6 +259,17 @@ coverage (default 0.9; safeguard for large cities, where the coverage is
 low even when the transmission covers the whole urban area).</p></dd>
 
 
+<dt id="arg-map-engine">map_engine<a class="anchor" aria-label="anchor" href="#arg-map-engine"></a></dt>
+<dd><p>package used to draw the map: `"mapgl"` (default,
+MapLibre), `"leaflet"` or `"mapview"`. The three maps have the same
+style: five basemaps that can be turned on and off (Esri Dark Gray, Esri
+Light Gray, OpenStreetMap, World Imagery, OpenTopoMap), the layers of the
+analysis in a collapsible control, the same colours, legend and popups.
+The mapgl map opens with the Positron style of OpenFreeMap; the leaflet
+and mapview maps open with Esri Light Gray. None of them needs an API
+key.</p></dd>
+
+
 <dt id="arg-print-map">print_map<a class="anchor" aria-label="anchor" href="#arg-print-map"></a></dt>
 <dd><p>logical. If TRUE (default) the map is printed; FALSE is
 useful in loops over several localities or dates (the map is still
@@ -276,7 +288,8 @@ in `dir` (default FALSE).</p></dd>
     <div id="value">
     <h2>Value</h2>
     <p>a list (invisibly) with:</p><dl><dt>map</dt>
-<dd><p>interactive map (mapgl), also printed.</p></dd>
+<dd><p>interactive map (mapgl, leaflet or mapview, by `map_engine`),
+    also printed.</p></dd>
 
   <dt>foci</dt>
 <dd><p>sf with one row per active focus: type (new/persistent),
