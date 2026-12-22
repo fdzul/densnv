@@ -105,7 +105,7 @@ read(path = path, vbd = "DENGUE", complete = FALSE) |>
 
 ```{r rdd_arguments, echo = FALSE}
 knitr::kable(data.frame(
-  argument = c("path", "spatial_resolution", "status_caso", "des_edo_res", "des_mpo_res"),
+  argument = c("path", "spatial_resolution", "case_status", "des_edo_res", "des_mpo_res"),
   value = c("string", "string", "integer", "string", "string"),
   definition = c("Path of the dengue txt file",
                  "Geographic level: \"country\", \"state\" or \"municipality\"",
@@ -119,7 +119,7 @@ knitr::kable(data.frame(
 ```{r rdd_country}
 x <- read_dengue_dataset(path = path_txt,
                          spatial_resolution = "country",
-                         status_caso = c(1, 2, 3))
+                         case_status = c(1, 2, 3))
 dim(x)
 table(x$ESTATUS_CASO)
 ```
@@ -140,7 +140,7 @@ Confirmed cases by municipality of residence:
 read_dengue_dataset(path = path_txt,
                     spatial_resolution = "state",
                     des_edo_res = "YUCATAN",
-                    status_caso = 2) |>
+                    case_status = 2) |>
   dplyr::count(DES_MPO_RES, name = "cases", sort = TRUE) |>
   knitr::kable()
 ```
@@ -154,7 +154,7 @@ read_dengue_dataset(path = path_txt,
                     spatial_resolution = "municipality",
                     des_edo_res = "GUERRERO",
                     des_mpo_res = "ACAPULCO DE JUAREZ",
-                    status_caso = 2) |>
+                    case_status = 2) |>
   dplyr::count(DES_LOC_RES, name = "cases", sort = TRUE) |>
   knitr::kable()
 ```

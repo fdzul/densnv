@@ -7,9 +7,10 @@
 read_dengue_dataset(
   path,
   spatial_resolution,
-  status_caso,
+  case_status,
   des_edo_res = NULL,
-  des_mpo_res = NULL
+  des_mpo_res = NULL,
+  ...
 )
 }
 \arguments{
@@ -17,11 +18,14 @@ read_dengue_dataset(
 
 \item{spatial_resolution}{is the spatial resolution or the administrative level. The values are country, state and municipality.}
 
-\item{status_caso}{1 probable, 2 confirmado, & 3 descartado.}
+\item{case_status}{case status (SINAVE `ESTATUS_CASO`): 1 probable, 2 confirmado, 3 descartado.}
 
 \item{des_edo_res}{is a string for define the state in uppercase.}
 
 \item{des_mpo_res}{is a string for define the municipality in uppercase.}
+
+\item{...}{deprecated argument names, still accepted: `status_caso` (now
+`case_status`).}
 }
 \value{
 a data.table object.
@@ -34,7 +38,7 @@ Read the dengue dataset of [SINAVE](https://www.sinave.gob.mx/)
 read_dengue_dataset(path = "DENGUE2_.txt",
                     spatial_resolution = "state",
                     des_edo_res = "NUEVO LEON",
-                    status_caso = c(1, 2))
+                    case_status = c(1, 2))
 }
 }
 \author{

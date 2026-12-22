@@ -117,7 +117,7 @@ Data summary {.table}
 |:---|:---|:---|
 | path | texto | Ruta del archivo txt de dengue |
 | spatial_resolution | texto | Nivel geográfico: “country”, “state” o “municipality” |
-| status_caso | entero | Estatus del caso: 1 probable, 2 confirmado, 3 descartado (uno o varios) |
+| case_status | entero | Estatus del caso: 1 probable, 2 confirmado, 3 descartado (uno o varios) |
 | des_edo_res | texto | Estado de residencia, en mayúsculas (para “state” y “municipality”) |
 | des_mpo_res | texto | Municipio de residencia, en mayúsculas (para “municipality”) |
 
@@ -126,7 +126,7 @@ Data summary {.table}
 \
 `x`` ``<-`` `[`read_dengue_dataset`](https://fdzul.github.io/densnv/reference/read_dengue_dataset.md)`(``path ``=`` ``ruta_txt``,`\
 `                         spatial_resolution ``=`` ``"country"``,`\
-`                         status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``, ``3``)``)`\
+`                         case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``, ``3``)``)`\
 [`dim`](https://rdrr.io/r/base/dim.html)`(``x``)`\
 `#> [1] 81346    35`\
 [`table`](https://rdrr.io/r/base/table.html)`(``x``$``ESTATUS_CASO``)`\
@@ -184,7 +184,7 @@ Casos confirmados por municipio de residencia:
 [`read_dengue_dataset`](https://fdzul.github.io/densnv/reference/read_dengue_dataset.md)`(``path ``=`` ``ruta_txt``,`\
 `                    spatial_resolution ``=`` ``"state"``,`\
 `                    des_edo_res ``=`` ``"YUCATAN"``,`\
-`                    status_caso ``=`` ``2``)`` ``|>`\
+`                    case_status ``=`` ``2``)`` ``|>`\
 `  ``dplyr``::`[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``DES_MPO_RES``, name ``=`` ``"casos"``, sort ``=`` ``TRUE``)`` ``|>`\
 `  ``knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``)`
 
@@ -226,7 +226,7 @@ Casos confirmados por localidad de residencia:
 `                    spatial_resolution ``=`` ``"municipality"``,`\
 `                    des_edo_res ``=`` ``"GUERRERO"``,`\
 `                    des_mpo_res ``=`` ``"ACAPULCO DE JUAREZ"``,`\
-`                    status_caso ``=`` ``2``)`` ``|>`\
+`                    case_status ``=`` ``2``)`` ``|>`\
 `  ``dplyr``::`[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``DES_LOC_RES``, name ``=`` ``"casos"``, sort ``=`` ``TRUE``)`` ``|>`\
 `  ``knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``)`
 

@@ -157,9 +157,9 @@ los casos.</li>
 </h2>
 <table class="table">
 <colgroup>
-<col width="10%">
-<col width="6%">
-<col width="82%">
+<col width="14%">
+<col width="5%">
+<col width="80%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">argumento</th>
@@ -175,34 +175,42 @@ los casos.</li>
 <tr class="even">
 <td align="left">temporal_scale</td>
 <td align="left">21</td>
-<td align="left">Periodo de incubación intrínseco + extrínseco (días);
-el programa usa 28 días (4 semanas) como transmisión activa</td>
+<td align="left">Tiempo máximo entre los inicios de síntomas de dos
+casos enlazados: periodo de incubación intrínseco + extrínseco
+(días)</td>
 </tr>
 <tr class="odd">
+<td align="left">active_transmission_days</td>
+<td align="left">28</td>
+<td align="left">Ventana de transmisión activa (días): 21 días de
+incubación más una semana, para que la ventana cubra toda la última
+semana epidemiológica</td>
+</tr>
+<tr class="even">
 <td align="left">min_cases</td>
 <td align="left">3</td>
 <td align="left">Casos mínimos en la vecindad espacio-temporal para
 formar un foco</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">buffer_m</td>
 <td align="left">200</td>
 <td align="left">Amortiguamiento alrededor de la zona de transmisión
 para el control (100 m equivalen a una manzana)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">method</td>
 <td align="left">“window”</td>
 <td align="left">“window”: solo los casos de la ventana; “st-dbscan”:
 cadenas de transmisión, focos nuevos y persistentes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">perm_days</td>
 <td align="left">365</td>
 <td align="left">Días de casos para la prueba de Knox, el Rt y
 ST-DBSCAN</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">n_sim</td>
 <td align="left">999</td>
 <td align="left">Permutaciones de la prueba de Knox</td>
@@ -222,9 +230,9 @@ a 1% en todo el país.</p>
 con <code><a href="https://fdzul.github.io/rgeomex/reference/extract_locality.html" class="external-link">rgeomex::extract_locality()</a></code> y se recortan los
 casos.</li>
 <li>
-<strong>Ventana espacial y temporal:</strong> la ventana son los
-<code>temporal_scale</code> días hasta <code>ref_date</code> (por
-defecto, el último inicio de síntomas).</li>
+<strong>Ventana de transmisión activa:</strong> la ventana son los
+<code>active_transmission_days</code> días hasta <code>ref_date</code>
+(por defecto, el último inicio de síntomas).</li>
 <li>
 <strong>DBSCAN</strong> (paquete <a href="https://doi.org/10.18637/jss.v091.i01" class="external-link">dbscan</a>): un caso es
 <em>núcleo</em> si tiene al menos <code>min_cases</code> casos (incluido
@@ -242,8 +250,10 @@ control.</li>
 <strong>Prueba de Knox, Rt y diagnóstico</strong> (secciones
 siguientes).</li>
 <li>
-<strong>Mapa</strong> interactivo (mapgl), con mapas base y capas en
-un control desplegable.</li>
+<strong>Mapa</strong> interactivo (mapgl, leaflet o mapview,
+argumento <code>map_engine</code>), con mapas base y capas en un control
+desplegable, una leyenda por capa y un botón para regresar a la
+localidad.</li>
 </ol>
 </div>
 <div class="section level2">
@@ -253,9 +263,10 @@ un control desplegable.</li>
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mp_active_foci.html">mp_active_foci</a></span><span class="op">(</span>geocoded_dataset <span class="op">=</span> <span class="va">z</span>,</span>
 <span>                      cve_edo <span class="op">=</span> <span class="st">"31"</span>,</span>
 <span>                      locality <span class="op">=</span> <span class="st">"Merida"</span>,</span>
-<span>                      status_caso <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                      case_status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>                      spatial_scale <span class="op">=</span> <span class="fl">400</span>,</span>
-<span>                      temporal_scale <span class="op">=</span> <span class="fl">28</span>,</span>
+<span>                      temporal_scale <span class="op">=</span> <span class="fl">21</span>,</span>
+<span>                      active_transmission_days <span class="op">=</span> <span class="fl">28</span>,</span>
 <span>                      min_cases <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>                      buffer_m <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>                      ref_date <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -284,23 +295,16 @@ de Knox (<code>res$knox</code>) y el diagnóstico
 <code class="sourceCode R"><span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_drop_geometry</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">foci</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"foco"</span>, <span class="st">"tipo"</span>, <span class="st">"casos"</span>, <span class="st">"casos_recientes"</span>,</span>
 <span>                                   <span class="st">"duracion_dias"</span>, <span class="st">"area_transmision_km2"</span>,</span>
 <span>                                   <span class="st">"manzanas"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # A tibble: 13 × 7</span></span>
-<span><span class="co">#&gt;     foco tipo        casos casos_recientes duracion_dias area_transmision_km2</span></span>
-<span><span class="co">#&gt;    &lt;int&gt; &lt;chr&gt;       &lt;int&gt;           &lt;int&gt;         &lt;dbl&gt;                &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1     1 Persistente    35               5           172                 1.4 </span></span>
-<span><span class="co">#&gt;  2     2 Persistente     8               3            78                 0.98</span></span>
-<span><span class="co">#&gt;  3     3 Persistente     9               2            59                 0.85</span></span>
-<span><span class="co">#&gt;  4     4 Persistente     3               1            21                 0.5 </span></span>
-<span><span class="co">#&gt;  5     5 Persistente     8               5            36                 1.28</span></span>
-<span><span class="co">#&gt;  6     6 Persistente     5               3            22                 0.5 </span></span>
-<span><span class="co">#&gt;  7     7 Persistente     4               2            14                 0.51</span></span>
-<span><span class="co">#&gt;  8     8 Persistente     3               2            23                 0.68</span></span>
-<span><span class="co">#&gt;  9     9 Persistente     3               2            15                 0.74</span></span>
-<span><span class="co">#&gt; 10    10 Persistente     3               2            19                 0.5 </span></span>
-<span><span class="co">#&gt; 11    11 Nuevo           3               3            25                 0.97</span></span>
-<span><span class="co">#&gt; 12    12 Nuevo           3               3             8                 1.04</span></span>
-<span><span class="co">#&gt; 13    13 Nuevo           4               4            16                 1.1 </span></span>
-<span><span class="co">#&gt; # ℹ 1 more variable: manzanas &lt;int&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; # A tibble: 7 × 7</span></span>
+<span><span class="co">#&gt;    foco tipo   casos casos_recientes duracion_dias area_transmision_km2 manzanas</span></span>
+<span><span class="co">#&gt;   &lt;int&gt; &lt;chr&gt;  &lt;int&gt;           &lt;int&gt;         &lt;dbl&gt;                &lt;dbl&gt;    &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1     1 Persi…    17               3            88                 0.89      135</span></span>
+<span><span class="co">#&gt; 2     2 Persi…     5               2            23                 0.78      102</span></span>
+<span><span class="co">#&gt; 3     3 Persi…     6               1            36                 0.5        73</span></span>
+<span><span class="co">#&gt; 4     4 Persi…     4               2            33                 0.55       61</span></span>
+<span><span class="co">#&gt; 5     5 Persi…     4               3            20                 0.79       86</span></span>
+<span><span class="co">#&gt; 6     6 Persi…     5               3            32                 0.63       91</span></span>
+<span><span class="co">#&gt; 7     7 Persi…     3               2            27                 0.78       70</span></span></code></pre></div>
 <p>Zonas de transmisión y manzanas a controlar (por confidencialidad, la
 figura no muestra los casos):</p>
 <div class="figure">
@@ -315,11 +319,11 @@ plot of chunk mapa_zonas
 <p>¿Los focos son reales o podrían aparecer por azar? La <strong>prueba
 de Knox</strong> cuenta los <strong>pares de casos</strong> que están
 cerca en espacio (≤ <code>spatial_scale</code>) y en tiempo (≤
-<code>temporal_scale</code>), la misma ventana que define los focos.
-Para saber cuántos pares esperar por azar, se <strong>permutan las
-fechas</strong> de inicio entre los casos del periodo: las ubicaciones
-se quedan fijas (respeta la distribución de la población) y la curva
-epidémica se conserva.</p>
+<code>temporal_scale</code>), las mismas distancias que enlazan los
+casos con ST-DBSCAN. Para saber cuántos pares esperar por azar, se
+<strong>permutan las fechas</strong> de inicio entre los casos del
+periodo: las ubicaciones se quedan fijas (respeta la distribución de la
+población) y la curva epidémica se conserva.</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>RR</strong> = pares observados / pares esperados. RR = 1.13
@@ -344,40 +348,34 @@ foco: <strong>rojo</strong>, significativo (p de Holm &lt;
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span><span class="op">$</span><span class="va">knox</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n_casos"</span>, <span class="st">"pares_espacio"</span>, <span class="st">"knox"</span>, <span class="st">"esperados"</span>, <span class="st">"rr"</span>, <span class="st">"p_value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $n_casos</span></span>
-<span><span class="co">#&gt; [1] 960</span></span>
+<span><span class="co">#&gt; [1] 1087</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $pares_espacio</span></span>
-<span><span class="co">#&gt; [1] 2302</span></span>
+<span><span class="co">#&gt; [1] 2957</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $knox</span></span>
-<span><span class="co">#&gt; [1] 493</span></span>
+<span><span class="co">#&gt; [1] 426</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $esperados</span></span>
-<span><span class="co">#&gt; [1] 429.5716</span></span>
+<span><span class="co">#&gt; [1] 386.1481</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $rr</span></span>
-<span><span class="co">#&gt; [1] 1.147655</span></span>
+<span><span class="co">#&gt; [1] 1.103204</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $p_value</span></span>
-<span><span class="co">#&gt; [1] 0.005</span></span>
+<span><span class="co">#&gt; [1] 0.026</span></span>
 <span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_drop_geometry</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">foci</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"foco"</span>, <span class="st">"knox_pares"</span>, <span class="st">"knox_esperados"</span>,</span>
 <span>                                   <span class="st">"knox_rr"</span>, <span class="st">"p_value"</span>, <span class="st">"p_holm"</span>, <span class="st">"significativo"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # A tibble: 13 × 7</span></span>
-<span><span class="co">#&gt;     foco knox_pares knox_esperados knox_rr p_value p_holm significativo</span></span>
-<span><span class="co">#&gt;    &lt;int&gt;      &lt;dbl&gt;          &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt; &lt;lgl&gt;        </span></span>
-<span><span class="co">#&gt;  1     1         40          36.8     1.09   0.295  1     FALSE        </span></span>
-<span><span class="co">#&gt;  2     2         10           3.52    2.84   0.003  0.039 TRUE         </span></span>
-<span><span class="co">#&gt;  3     3         16          14.0     1.15   0.295  1     FALSE        </span></span>
-<span><span class="co">#&gt;  4     4          5           6.75    0.74   0.829  1     FALSE        </span></span>
-<span><span class="co">#&gt;  5     5         14           8.45    1.66   0.053  0.636 FALSE        </span></span>
-<span><span class="co">#&gt;  6     6         12           8.45    1.42   0.139  1     FALSE        </span></span>
-<span><span class="co">#&gt;  7     7          6           6.37    0.94   0.594  1     FALSE        </span></span>
-<span><span class="co">#&gt;  8     8          3           1.16    2.58   0.115  1     FALSE        </span></span>
-<span><span class="co">#&gt;  9     9          7           5.04    1.39   0.215  1     FALSE        </span></span>
-<span><span class="co">#&gt; 10    10          3           1.18    2.55   0.124  1     FALSE        </span></span>
-<span><span class="co">#&gt; 11    11          2           1.88    1.07   0.547  1     FALSE        </span></span>
-<span><span class="co">#&gt; 12    12          7           7.47    0.94   0.609  1     FALSE        </span></span>
-<span><span class="co">#&gt; 13    13          9           5.46    1.65   0.107  1     FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt; # A tibble: 7 × 7</span></span>
+<span><span class="co">#&gt;    foco knox_pares knox_esperados knox_rr p_value p_holm significativo</span></span>
+<span><span class="co">#&gt;   &lt;int&gt;      &lt;dbl&gt;          &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt; &lt;lgl&gt;        </span></span>
+<span><span class="co">#&gt; 1     1         30          31.2     0.96   0.574  1     FALSE        </span></span>
+<span><span class="co">#&gt; 2     2          7           5.78    1.21   0.355  1     FALSE        </span></span>
+<span><span class="co">#&gt; 3     3          8           3.49    2.29   0.025  0.15  FALSE        </span></span>
+<span><span class="co">#&gt; 4     4          2           0.86    2.33   0.167  0.835 FALSE        </span></span>
+<span><span class="co">#&gt; 5     5          6           1.71    3.51   0.015  0.105 FALSE        </span></span>
+<span><span class="co">#&gt; 6     6         14          11.5     1.22   0.255  1     FALSE        </span></span>
+<span><span class="co">#&gt; 7     7          4           4.63    0.86   0.68   1     FALSE</span></span></code></pre></div>
 <p>Distribución de los pares bajo la hipótesis nula (fechas permutadas)
 y valor observado (línea roja):</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -452,8 +450,9 @@ alrededor). Es información local que proporciona el programa; con
 <strong>Casos dispersos en la localidad:</strong> los círculos de
 <code>spatial_scale</code> metros alrededor de los casos recientes
 cubren <code>coverage_min</code> o más de la localidad (por defecto 40%
-con 21 días y 50% con 28 días), o <code>foci_min</code> (90%) o más de
-los casos recientes están en focos.</li>
+con una ventana activa de 21 días y 50% con 28 días), o
+<code>foci_min</code> (90%) o más de los casos recientes están en
+focos.</li>
 </ol>
 <p>La transmisión es generalizada con el criterio 1 y, además, el 2 o el
 3.</p>
@@ -507,10 +506,10 @@ pero la transmisión no es generalizada, la acción empieza con
 <code class="sourceCode R"><span><span class="va">res</span><span class="op">$</span><span class="va">diagnostico</span><span class="op">$</span><span class="va">escenario</span></span>
 <span><span class="co">#&gt; [1] "Transmisión focalizada con casos dispersos"</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">diagnostico</span><span class="op">$</span><span class="va">detalle</span></span>
-<span><span class="co">#&gt; [1] "Incremento: 130 casos en la ventana actual y 104 en la previa; media por ventana de 28 días en el periodo: 66 (razón 1.97, p = 2.3e-12); Rt de la ventana actual: 1.19 (IC95% 0.98 a 1.41), estable. Sostenido y significativo."</span></span>
-<span><span class="co">#&gt; [2] "Capacidad operativa: 32.5 casos por semana a trabajar (capacidad no indicada)."                                                                                                                                                 </span></span>
-<span><span class="co">#&gt; [3] "Dispersión: los casos recientes (a 400 m) cubren 20% de la localidad (umbral 50%); casos recientes en focos: 28% (umbral 90%). No dispersos en toda la localidad."                                                              </span></span>
-<span><span class="co">#&gt; [4] "Interacción espacio-temporal (Knox): Sí (RR = 1.15, p = 0.005)."</span></span>
+<span><span class="co">#&gt; [1] "Incremento: 99 casos en la ventana actual y 132 en la previa; media por ventana de 28 días en el periodo: 77.8 (razón 1.27, p = 0.012); Rt de la ventana actual: 0.82 (IC95% 0.66 a 0.99), en descenso. No."</span></span>
+<span><span class="co">#&gt; [2] "Capacidad operativa: 24.8 casos por semana a trabajar (capacidad no indicada)."                                                                                                                             </span></span>
+<span><span class="co">#&gt; [3] "Dispersión: los casos recientes (a 400 m) cubren 16% de la localidad (umbral 50%); casos recientes en focos: 16% (umbral 90%). No dispersos en toda la localidad."                                          </span></span>
+<span><span class="co">#&gt; [4] "Interacción espacio-temporal (Knox): Sí (RR = 1.1, p = 0.026)."</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">diagnostico</span><span class="op">$</span><span class="va">accion</span></span>
 <span><span class="co">#&gt; [1] "Estrategia focalizada en las zonas de control: nebulización con máquina pesada (3 a 4 aplicaciones, una por semana), control larvario (cobertura &gt; 85%, ICP &lt; 3%) y termonebulización (casos de las últimas 2 semanas); priorizar los focos significativos (rojos). Además, control alrededor de los casos aislados."</span></span></code></pre></div>
 </div>
@@ -530,9 +529,10 @@ pero la transmisión no es generalizada, la acción empieza con
 <span>    <span class="fu"><a href="../reference/mp_active_foci.html">mp_active_foci</a></span><span class="op">(</span>geocoded_dataset <span class="op">=</span> <span class="va">z</span>,</span>
 <span>                   cve_edo <span class="op">=</span> <span class="va">corridas</span><span class="op">$</span><span class="va">cve_edo</span><span class="op">[</span><span class="va">k</span><span class="op">]</span>,</span>
 <span>                   locality <span class="op">=</span> <span class="va">corridas</span><span class="op">$</span><span class="va">locality</span><span class="op">[</span><span class="va">k</span><span class="op">]</span>,</span>
-<span>                   status_caso <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                   case_status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>                   spatial_scale <span class="op">=</span> <span class="fl">400</span>,</span>
-<span>                   temporal_scale <span class="op">=</span> <span class="fl">28</span>,</span>
+<span>                   temporal_scale <span class="op">=</span> <span class="fl">21</span>,</span>
+<span>                   active_transmission_days <span class="op">=</span> <span class="fl">28</span>,</span>
 <span>                   min_cases <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>                   buffer_m <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>                   ref_date <span class="op">=</span> <span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">corridas</span><span class="op">$</span><span class="va">ref_date</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="cn">NULL</span> <span class="kw">else</span> <span class="va">corridas</span><span class="op">$</span><span class="va">ref_date</span><span class="op">[</span><span class="va">k</span><span class="op">]</span>,</span>
@@ -556,16 +556,16 @@ pero la transmisión no es generalizada, la acción empieza con
 <span><span class="va">tabla</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">filas</span><span class="op">)</span></span>
 <span><span class="va">tabla</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"localidad"</span>, <span class="st">"ref_date"</span>, <span class="st">"rt"</span>, <span class="st">"fase"</span>, <span class="st">"cobertura_casos"</span>,</span>
 <span>          <span class="st">"pct_casos_en_focos"</span>, <span class="st">"knox_rr"</span>, <span class="st">"escenario"</span>, <span class="st">"alerta_temprana"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;       localidad   ref_date   rt       fase cobertura_casos pct_casos_en_focos</span></span>
-<span><span class="co">#&gt; 1        Merida 2026-11-12 1.19    Estable            20.2                 28</span></span>
-<span><span class="co">#&gt; 2         Ticul 2026-10-15 3.04 En ascenso            77.0                 88</span></span>
-<span><span class="co">#&gt; 3 Coatzacoalcos 2026-08-15 1.39 En ascenso            34.6                 64</span></span>
-<span><span class="co">#&gt; 4 Coatzacoalcos 2026-09-15 1.29 En ascenso            40.6                 73</span></span>
-<span><span class="co">#&gt; 5 Coatzacoalcos 2026-10-15 1.37 En ascenso            63.9                 76</span></span>
+<span><span class="co">#&gt;       localidad   ref_date   rt        fase cobertura_casos pct_casos_en_focos</span></span>
+<span><span class="co">#&gt; 1        Merida 2026-12-16 0.82 En descenso            16.4                 16</span></span>
+<span><span class="co">#&gt; 2         Ticul 2026-10-15 3.04  En ascenso            77.0                 86</span></span>
+<span><span class="co">#&gt; 3 Coatzacoalcos 2026-08-15 1.38  En ascenso            33.6                 59</span></span>
+<span><span class="co">#&gt; 4 Coatzacoalcos 2026-09-15 1.29  En ascenso            40.6                 73</span></span>
+<span><span class="co">#&gt; 5 Coatzacoalcos 2026-10-15 1.37  En ascenso            63.9                 73</span></span>
 <span><span class="co">#&gt;   knox_rr                                  escenario alerta_temprana</span></span>
-<span><span class="co">#&gt; 1    1.15 Transmisión focalizada con casos dispersos           FALSE</span></span>
-<span><span class="co">#&gt; 2    1.04                   Transmisión generalizada           FALSE</span></span>
-<span><span class="co">#&gt; 3    1.27                     Transmisión focalizada            TRUE</span></span>
+<span><span class="co">#&gt; 1    1.10 Transmisión focalizada con casos dispersos           FALSE</span></span>
+<span><span class="co">#&gt; 2    1.09                   Transmisión generalizada           FALSE</span></span>
+<span><span class="co">#&gt; 3    1.22                     Transmisión focalizada            TRUE</span></span>
 <span><span class="co">#&gt; 4    1.18                     Transmisión focalizada            TRUE</span></span>
 <span><span class="co">#&gt; 5    1.11                   Transmisión generalizada           FALSE</span></span></code></pre></div>
 <ol style="list-style-type: decimal">

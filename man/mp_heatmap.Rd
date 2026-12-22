@@ -8,7 +8,7 @@ mp_heatmap(
   locality,
   cve_edo,
   geocoded_dataset,
-  status_caso,
+  case_status,
   week,
   kernel,
   alpha,
@@ -16,7 +16,8 @@ mp_heatmap(
   map_type,
   static,
   palette = NULL,
-  save
+  save,
+  ...
 )
 }
 \arguments{
@@ -26,7 +27,7 @@ mp_heatmap(
 
 \item{geocoded_dataset}{is geocoded dataset.}
 
-\item{status_caso}{It is a numerical value to select the Status of the case. There are three options, 1 for the probable cases database, 2 for the confirmed cases database, and 3 for the discarded cases database.}
+\item{case_status}{It is a numerical value to select the Status of the case. There are three options, 1 for the probable cases database, 2 for the confirmed cases database, and 3 for the discarded cases database.}
 
 \item{week}{It is epidemiological week.}
 
@@ -43,6 +44,9 @@ mp_heatmap(
 \item{palette}{is the palette for kde. example palette = viridis::turbo.}
 
 \item{save}{is a logical value, if value == TRUE, the funcion save the blocks.}
+
+\item{...}{deprecated argument names, still accepted: `status_caso` (now
+`case_status`).}
 }
 \value{
 ggplot object

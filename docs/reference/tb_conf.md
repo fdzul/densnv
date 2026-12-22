@@ -37,4 +37,5 @@ a formattable object.
 
 ``` r
 1+1
+#> [1] 2
 ```

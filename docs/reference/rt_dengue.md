@@ -14,13 +14,14 @@ rt_dengue(
   cve_edo = NULL,
   cve_mpo = NULL,
   cve_loc = NULL,
-  status_caso = c(1, 2),
+  case_status = c(1, 2),
   ref_date = NULL,
   period_days = 365,
   window_days = 21,
   mean_si = 21,
   std_si = 6.1,
-  plot = TRUE
+  plot = TRUE,
+  ...
 )
 ```
 
@@ -60,9 +61,10 @@ rt_dengue(
   \`"locality"\`. \`cve_mpo\` and \`cve_loc\` can be vectors of the same
   length (pairs municipality-locality).
 
-- status_caso:
+- case_status:
 
-  case status: 1 probable, 2 confirmed (default \`c(1, 2)\`).
+  case status (SINAVE \`ESTATUS_CASO\`): 1 probable, 2 confirmed
+  (default \`c(1, 2)\`).
 
 - ref_date:
 
@@ -87,6 +89,11 @@ rt_dengue(
 - plot:
 
   logical. If TRUE (default) the Rt curve is printed.
+
+- ...:
+
+  deprecated argument names, still accepted: \`status_caso\` (now
+  \`case_status\`).
 
 ## Value
 
@@ -161,7 +168,7 @@ rt_mx <- rt_dengue(dataset = dataset,
                    cve_edo = NULL,
                    cve_mpo = NULL,
                    cve_loc = NULL,
-                   status_caso = c(1, 2),
+                   case_status = c(1, 2),
                    ref_date = NULL,
                    period_days = 365,
                    window_days = 21,
@@ -177,7 +184,7 @@ rt_aca <- rt_dengue(dataset = dataset,
                     cve_edo = "12",
                     cve_mpo = "001",
                     cve_loc = "0001",
-                    status_caso = c(1, 2),
+                    case_status = c(1, 2),
                     ref_date = NULL,
                     period_days = 365,
                     window_days = 21,

@@ -20,8 +20,8 @@
 #' @param cve_loc INEGI locality code (e.g. `"0001"` or 1). Required for
 #'   `"locality"`. `cve_mpo` and `cve_loc` can be vectors of the same length
 #'   (pairs municipality-locality).
-#' @param status_caso case status: 1 probable, 2 confirmed (default
-#'   `c(1, 2)`).
+#' @param case_status case status (SINAVE `ESTATUS_CASO`): 1 probable,
+#'   2 confirmed (default `c(1, 2)`).
 #' @param ref_date reference date (`Date` or `"YYYY-MM-DD"`); NULL (default)
 #'   uses the latest date of onset of the selected cases.
 #' @param period_days days, up to `ref_date`, of the daily incidence used to
@@ -32,6 +32,8 @@
 #'   interval, gamma distribution (default 21 and 6.1).
 #' @param plot logical. If TRUE (default) the Rt curve is printed.
 #'
+#' @param ... deprecated argument names, still accepted: `status_caso` (now
+#'   `case_status`).
 #' @details
 #' By default the area is selected with the place of report of the case
 #' (`place = "REP"`), not the place of residence (`"RES"`): in non-endemic
@@ -84,7 +86,7 @@
 #'                    cve_edo = NULL,
 #'                    cve_mpo = NULL,
 #'                    cve_loc = NULL,
-#'                    status_caso = c(1, 2),
+#'                    case_status = c(1, 2),
 #'                    ref_date = NULL,
 #'                    period_days = 365,
 #'                    window_days = 21,
@@ -100,7 +102,7 @@
 #'                     cve_edo = "12",
 #'                     cve_mpo = "001",
 #'                     cve_loc = "0001",
-#'                     status_caso = c(1, 2),
+#'                     case_status = c(1, 2),
 #'                     ref_date = NULL,
 #'                     period_days = 365,
 #'                     window_days = 21,
@@ -114,13 +116,25 @@ rt_dengue <- function(dataset,
                       cve_edo = NULL,
                       cve_mpo = NULL,
                       cve_loc = NULL,
-                      status_caso = c(1, 2),
+                      case_status = c(1, 2),
                       ref_date = NULL,
                       period_days = 365,
                       window_days = 21,
                       mean_si = 21,
                       std_si = 6.1,
-                      plot = TRUE){
+                      plot = TRUE,
+                      ...){
+
+    # deprecated argument names (homogenised names, 22 Dec 2026)
+    dots <- list(...)
+    if("status_caso" %in% names(dots)){
+        warning("'status_caso' is deprecated; use 'case_status'.", call. = FALSE)
+        case_status <- dots$status_caso
+        dots$status_caso <- NULL
+    }
+    if(length(dots) > 0){
+        stop("unused argument(s): ", paste(names(dots), collapse = ", "))
+    }
 
     level <- match.arg(level)
     place <- match.arg(place)
@@ -162,7 +176,7 @@ rt_dengue <- function(dataset,
     x <- as.data.frame(dataset)
     # first date of the dataset: before it there is no history of cases
     datos_ini <- suppressWarnings(min(as.Date(x$FEC_INI_SIGNOS_SINT), na.rm = TRUE))
-    x <- x[x$ESTATUS_CASO %in% status_caso, , drop = FALSE]
+    x <- x[x$ESTATUS_CASO %in% case_status, , drop = FALSE]
     if(level != "country"){
         x <- x[a_num(x[[col_edo]]) %in% a_num(cve_edo), , drop = FALSE]
     }

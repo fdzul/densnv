@@ -9,7 +9,7 @@ mp_heatmap(
   locality,
   cve_edo,
   geocoded_dataset,
-  status_caso,
+  case_status,
   week,
   kernel,
   alpha,
@@ -17,7 +17,8 @@ mp_heatmap(
   map_type,
   static,
   palette = NULL,
-  save
+  save,
+  ...
 )
 ```
 
@@ -35,7 +36,7 @@ mp_heatmap(
 
   is geocoded dataset.
 
-- status_caso:
+- case_status:
 
   It is a numerical value to select the Status of the case. There are
   three options, 1 for the probable cases database, 2 for the confirmed
@@ -78,6 +79,11 @@ mp_heatmap(
 
   is a logical value, if value == TRUE, the funcion save the blocks.
 
+- ...:
+
+  deprecated argument names, still accepted: \`status_caso\` (now
+  \`case_status\`).
+
 ## Value
 
 ggplot object
@@ -90,4 +96,5 @@ Felipe Antonio Dzul Manzanilla <felipe.dzul.m@gmail.com>
 
 ``` r
 1+1
+#> [1] 2
 ```

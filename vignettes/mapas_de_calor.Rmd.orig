@@ -126,7 +126,7 @@ Con `static = TRUE` se dibuja la densidad sobre Google Maps. Este mapa **no mues
 mp_heatmap(locality = "Merida",
            cve_edo = "31",
            geocoded_dataset = z,
-           status_caso = c(1, 2),
+           case_status = c(1, 2),
            week = semanas,
            kernel = kernel_p90,
            alpha = 0.4,
@@ -139,7 +139,7 @@ mp_heatmap(locality = "Merida",
 
 ```{r estatico_fig, echo = FALSE}
 g <- tryCatch(mp_heatmap(locality = "Merida", cve_edo = "31",
-                         geocoded_dataset = z, status_caso = c(1, 2),
+                         geocoded_dataset = z, case_status = c(1, 2),
                          week = semanas, kernel = kernel_p90, alpha = 0.4,
                          zoom = 12, map_type = "roadmap", static = TRUE,
                          palette = NULL, save = FALSE),
@@ -155,7 +155,7 @@ Con `static = FALSE` se obtiene un mapa interactivo (mapview) con cinco capas: e
 mp_heatmap(locality = "Merida",
            cve_edo = "31",
            geocoded_dataset = z,
-           status_caso = c(1, 2),
+           case_status = c(1, 2),
            week = semanas,
            kernel = kernel_p90,
            alpha = 0.6,
@@ -168,7 +168,7 @@ mp_heatmap(locality = "Merida",
 
 ```{r interactivo_fig, echo = FALSE}
 captura(mp_heatmap(locality = "Merida", cve_edo = "31", geocoded_dataset = z,
-                   status_caso = c(1, 2), week = semanas, kernel = kernel_p90,
+                   case_status = c(1, 2), week = semanas, kernel = kernel_p90,
                    alpha = 0.6, zoom = 12, map_type = "roadmap", static = FALSE,
                    palette = viridis::turbo, save = FALSE),
         "figures/heat-es-interactivo.png")
@@ -208,4 +208,4 @@ Los dos son complementarios: el mapa de calor sirve para ver el panorama y el de
 
 1. El ancho de banda está fijo en grados (unos 470 × 750 m en el centro del país); en el norte o el sur del país la distancia equivalente cambia un poco.
 2. Con pocos casos, la densidad depende mucho de cada caso; conviene usar al menos 4 semanas.
-3. `mp_heatmap()` usa los casos con estatus `status_caso`; `mp_heatmap_edo()` usa todos los casos geocodificados de las semanas indicadas.
+3. `mp_heatmap()` usa los casos con estatus `case_status`; `mp_heatmap_edo()` usa todos los casos geocodificados de las semanas indicadas.

@@ -141,7 +141,7 @@ Table: Data summary
 |:------------------|:------|:-----------------------------------------------------------------------|
 |path               |texto  |Ruta del archivo txt de dengue                                          |
 |spatial_resolution |texto  |Nivel geográfico: "country", "state" o "municipality"                   |
-|status_caso        |entero |Estatus del caso: 1 probable, 2 confirmado, 3 descartado (uno o varios) |
+|case_status        |entero |Estatus del caso: 1 probable, 2 confirmado, 3 descartado (uno o varios) |
 |des_edo_res        |texto  |Estado de residencia, en mayúsculas (para "state" y "municipality")     |
 |des_mpo_res        |texto  |Municipio de residencia, en mayúsculas (para "municipality")            |
 
@@ -153,7 +153,7 @@ Table: Data summary
 ``` r
 x <- read_dengue_dataset(path = ruta_txt,
                          spatial_resolution = "country",
-                         status_caso = c(1, 2, 3))
+                         case_status = c(1, 2, 3))
 dim(x)
 #> [1] 81346    35
 table(x$ESTATUS_CASO)
@@ -219,7 +219,7 @@ Casos confirmados por municipio de residencia:
 read_dengue_dataset(path = ruta_txt,
                     spatial_resolution = "state",
                     des_edo_res = "YUCATAN",
-                    status_caso = 2) |>
+                    case_status = 2) |>
   dplyr::count(DES_MPO_RES, name = "casos", sort = TRUE) |>
   knitr::kable()
 ```
@@ -267,7 +267,7 @@ read_dengue_dataset(path = ruta_txt,
                     spatial_resolution = "municipality",
                     des_edo_res = "GUERRERO",
                     des_mpo_res = "ACAPULCO DE JUAREZ",
-                    status_caso = 2) |>
+                    case_status = 2) |>
   dplyr::count(DES_LOC_RES, name = "casos", sort = TRUE) |>
   knitr::kable()
 ```

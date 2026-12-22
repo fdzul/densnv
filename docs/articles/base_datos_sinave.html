@@ -426,7 +426,7 @@ FALSE para las otras enfermedades</td>
 “municipality”</td>
 </tr>
 <tr class="odd">
-<td align="left">status_caso</td>
+<td align="left">case_status</td>
 <td align="left">entero</td>
 <td align="left">Estatus del caso: 1 probable, 2 confirmado, 3
 descartado (uno o varios)</td>
@@ -451,7 +451,7 @@ descartado (uno o varios)</td>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_dengue_dataset.html">read_dengue_dataset</a></span><span class="op">(</span>path <span class="op">=</span> <span class="va">ruta_txt</span>,</span>
 <span>                         spatial_resolution <span class="op">=</span> <span class="st">"country"</span>,</span>
-<span>                         status_caso <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span>                         case_status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 81346    35</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">ESTATUS_CASO</span><span class="op">)</span></span>
@@ -674,7 +674,7 @@ descartado (uno o varios)</td>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/read_dengue_dataset.html">read_dengue_dataset</a></span><span class="op">(</span>path <span class="op">=</span> <span class="va">ruta_txt</span>,</span>
 <span>                    spatial_resolution <span class="op">=</span> <span class="st">"state"</span>,</span>
 <span>                    des_edo_res <span class="op">=</span> <span class="st">"YUCATAN"</span>,</span>
-<span>                    status_caso <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>                    case_status <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">DES_MPO_RES</span>, name <span class="op">=</span> <span class="st">"casos"</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -799,7 +799,7 @@ descartado (uno o varios)</td>
 <span>                    spatial_resolution <span class="op">=</span> <span class="st">"municipality"</span>,</span>
 <span>                    des_edo_res <span class="op">=</span> <span class="st">"GUERRERO"</span>,</span>
 <span>                    des_mpo_res <span class="op">=</span> <span class="st">"ACAPULCO DE JUAREZ"</span>,</span>
-<span>                    status_caso <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>                    case_status <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">DES_LOC_RES</span>, name <span class="op">=</span> <span class="st">"casos"</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">

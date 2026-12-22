@@ -73,12 +73,14 @@ load("/Users/fdzul/Documents/geocoding_mx_2026_dengue/4.RData/dengue_mx_2026.RDa
 
 ```{r parametros, echo = FALSE}
 knitr::kable(data.frame(
-  argumento = c("spatial_scale", "temporal_scale", "min_cases", "buffer_m",
+  argumento = c("spatial_scale", "temporal_scale", "active_transmission_days",
+                "min_cases", "buffer_m",
                 "method", "perm_days", "n_sim"),
-  defecto = c("400", "21", "3", "200", "\"window\"", "365", "999"),
+  defecto = c("400", "21", "28", "3", "200", "\"window\"", "365", "999"),
   justificación = c(
     "Rango de vuelo de Aedes aegypti (metros)",
-    "Periodo de incubación intrínseco + extrínseco (días); el programa usa 28 días (4 semanas) como transmisión activa",
+    "Tiempo máximo entre los inicios de síntomas de dos casos enlazados: periodo de incubación intrínseco + extrínseco (días)",
+    "Ventana de transmisión activa (días): 21 días de incubación más una semana, para que la ventana cubra toda la última semana epidemiológica",
     "Casos mínimos en la vecindad espacio-temporal para formar un foco",
     "Amortiguamiento alrededor de la zona de transmisión para el control (100 m equivalen a una manzana)",
     "\"window\": solo los casos de la ventana; \"st-dbscan\": cadenas de transmisión, focos nuevos y persistentes",
@@ -91,11 +93,11 @@ Las distancias se calculan en metros con la proyección **México ITRF2008 / LCC
 ## Cómo funciona
 
 1. **Localidad:** se extrae el polígono de la localidad con `rgeomex::extract_locality()` y se recortan los casos.
-2. **Ventana espacial y temporal:** la ventana son los `temporal_scale` días hasta `ref_date` (por defecto, el último inicio de síntomas).
+2. **Ventana de transmisión activa:** la ventana son los `active_transmission_days` días hasta `ref_date` (por defecto, el último inicio de síntomas).
 3. **DBSCAN** (paquete [dbscan](https://doi.org/10.18637/jss.v091.i01)): un caso es *núcleo* si tiene al menos `min_cases` casos (incluido él mismo) a `spatial_scale` metros o menos y, con ST-DBSCAN, a `temporal_scale` días o menos. Los núcleos vecinos forman el mismo foco. Un foco es **activo** si tiene al menos un caso en la ventana.
 4. **Zonas:** la zona de transmisión es la unión de círculos de `spatial_scale` metros alrededor de los casos recientes del foco; la zona de control le suma `buffer_m` metros. Se seleccionan las manzanas (INE 2020) que tocan la zona de control.
 5. **Prueba de Knox, Rt y diagnóstico** (secciones siguientes).
-6. **Mapa** interactivo (mapgl), con mapas base y capas en un control desplegable.
+6. **Mapa** interactivo (mapgl, leaflet o mapview, argumento `map_engine`), con mapas base y capas en un control desplegable, una leyenda por capa y un botón para regresar a la localidad.
 
 ## Ejemplo: Mérida
 
@@ -103,9 +105,10 @@ Las distancias se calculan en metros con la proyección **México ITRF2008 / LCC
 res <- mp_active_foci(geocoded_dataset = z,
                       cve_edo = "31",
                       locality = "Merida",
-                      status_caso = c(1, 2),
+                      case_status = c(1, 2),
                       spatial_scale = 400,
-                      temporal_scale = 28,
+                      temporal_scale = 21,
+                      active_transmission_days = 28,
                       min_cases = 3,
                       buffer_m = 0,
                       ref_date = NULL,
@@ -161,7 +164,7 @@ ggplot2::ggplot() +
 
 ## Prueba de Knox
 
-¿Los focos son reales o podrían aparecer por azar? La **prueba de Knox** cuenta los **pares de casos** que están cerca en espacio (≤ `spatial_scale`) y en tiempo (≤ `temporal_scale`), la misma ventana que define los focos. Para saber cuántos pares esperar por azar, se **permutan las fechas** de inicio entre los casos del periodo: las ubicaciones se quedan fijas (respeta la distribución de la población) y la curva epidémica se conserva.
+¿Los focos son reales o podrían aparecer por azar? La **prueba de Knox** cuenta los **pares de casos** que están cerca en espacio (≤ `spatial_scale`) y en tiempo (≤ `temporal_scale`), las mismas distancias que enlazan los casos con ST-DBSCAN. Para saber cuántos pares esperar por azar, se **permutan las fechas** de inicio entre los casos del periodo: las ubicaciones se quedan fijas (respeta la distribución de la población) y la curva epidémica se conserva.
 
 1. **RR** = pares observados / pares esperados. RR = 1.13 indica 13% más pares cercanos de lo esperado.
 2. **Valor p** = (1 + permutaciones con tantos pares o más) / (`n_sim` + 1).
@@ -209,7 +212,7 @@ De acuerdo con expertos en brotes de dengue, la transmisión pasa de focalizada 
 
 1. **Incremento sostenido y significativo:** los casos de la ventana están significativamente por arriba de la media por ventana del periodo (prueba de Poisson), la ventana previa también, y el Rt de la ventana es mayor que 1.
 2. **Casos que rebasan la capacidad operativa:** los casos por semana son más que `capacity_cases` (casos que las brigadas pueden trabajar por semana: la casa del caso y las de alrededor). Es información local que proporciona el programa; con `NULL` no se evalúa.
-3. **Casos dispersos en la localidad:** los círculos de `spatial_scale` metros alrededor de los casos recientes cubren `coverage_min` o más de la localidad (por defecto 40% con 21 días y 50% con 28 días), o `foci_min` (90%) o más de los casos recientes están en focos.
+3. **Casos dispersos en la localidad:** los círculos de `spatial_scale` metros alrededor de los casos recientes cubren `coverage_min` o más de la localidad (por defecto 40% con una ventana activa de 21 días y 50% con 28 días), o `foci_min` (90%) o más de los casos recientes están en focos.
 
 La transmisión es generalizada con el criterio 1 y, además, el 2 o el 3.
 
@@ -256,9 +259,10 @@ for(k in seq_len(nrow(corridas))){
     mp_active_foci(geocoded_dataset = z,
                    cve_edo = corridas$cve_edo[k],
                    locality = corridas$locality[k],
-                   status_caso = c(1, 2),
+                   case_status = c(1, 2),
                    spatial_scale = 400,
-                   temporal_scale = 28,
+                   temporal_scale = 21,
+                   active_transmission_days = 28,
                    min_cases = 3,
                    buffer_m = 0,
                    ref_date = if(is.na(corridas$ref_date[k])) NULL else corridas$ref_date[k],

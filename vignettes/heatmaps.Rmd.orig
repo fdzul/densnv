@@ -127,7 +127,7 @@ With `static = TRUE` the density is drawn over Google Maps. This map **does not 
 mp_heatmap(locality = "Merida",
            cve_edo = "31",
            geocoded_dataset = z,
-           status_caso = c(1, 2),
+           case_status = c(1, 2),
            week = weeks,
            kernel = kernel_p90,
            alpha = 0.4,
@@ -140,7 +140,7 @@ mp_heatmap(locality = "Merida",
 
 ```{r static_fig, echo = FALSE}
 g <- tryCatch(mp_heatmap(locality = "Merida", cve_edo = "31",
-                         geocoded_dataset = z, status_caso = c(1, 2),
+                         geocoded_dataset = z, case_status = c(1, 2),
                          week = weeks, kernel = kernel_p90, alpha = 0.4,
                          zoom = 12, map_type = "roadmap", static = TRUE,
                          palette = NULL, save = FALSE),
@@ -156,7 +156,7 @@ With `static = FALSE` the function returns an interactive map (mapview) with fiv
 mp_heatmap(locality = "Merida",
            cve_edo = "31",
            geocoded_dataset = z,
-           status_caso = c(1, 2),
+           case_status = c(1, 2),
            week = weeks,
            kernel = kernel_p90,
            alpha = 0.6,
@@ -169,7 +169,7 @@ mp_heatmap(locality = "Merida",
 
 ```{r interactive_fig, echo = FALSE}
 screenshot(mp_heatmap(locality = "Merida", cve_edo = "31", geocoded_dataset = z,
-                      status_caso = c(1, 2), week = weeks, kernel = kernel_p90,
+                      case_status = c(1, 2), week = weeks, kernel = kernel_p90,
                       alpha = 0.6, zoom = 12, map_type = "roadmap", static = FALSE,
                       palette = viridis::turbo, save = FALSE),
            "figures/heat-en-interactive.png")
@@ -209,4 +209,4 @@ They are complementary: the heatmap gives the overall picture and the foci tell 
 
 1. The bandwidth is fixed in degrees (about 470 × 750 m in the centre of the country); in the north or south of the country the equivalent distance changes slightly.
 2. With few cases the density depends a lot on each case; use at least 4 weeks.
-3. `mp_heatmap()` uses the cases with status `status_caso`; `mp_heatmap_edo()` uses all the geocoded cases of the given weeks.
+3. `mp_heatmap()` uses the cases with status `case_status`; `mp_heatmap_edo()` uses all the geocoded cases of the given weeks.

@@ -35,4 +35,5 @@ a ggplot objest
 
 ``` r
 1+1
+#> [1] 2
 ```

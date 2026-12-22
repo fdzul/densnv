@@ -8,9 +8,10 @@ Read the dengue dataset of \[SINAVE\](https://www.sinave.gob.mx/)
 read_dengue_dataset(
   path,
   spatial_resolution,
-  status_caso,
+  case_status,
   des_edo_res = NULL,
-  des_mpo_res = NULL
+  des_mpo_res = NULL,
+  ...
 )
 ```
 
@@ -25,9 +26,10 @@ read_dengue_dataset(
   is the spatial resolution or the administrative level. The values are
   country, state and municipality.
 
-- status_caso:
+- case_status:
 
-  1 probable, 2 confirmado, & 3 descartado.
+  case status (SINAVE \`ESTATUS_CASO\`): 1 probable, 2 confirmado, 3
+  descartado.
 
 - des_edo_res:
 
@@ -36,6 +38,11 @@ read_dengue_dataset(
 - des_mpo_res:
 
   is a string for define the municipality in uppercase.
+
+- ...:
+
+  deprecated argument names, still accepted: \`status_caso\` (now
+  \`case_status\`).
 
 ## Value
 
@@ -52,6 +59,6 @@ if (FALSE) { # \dontrun{
 read_dengue_dataset(path = "DENGUE2_.txt",
                     spatial_resolution = "state",
                     des_edo_res = "NUEVO LEON",
-                    status_caso = c(1, 2))
+                    case_status = c(1, 2))
 } # }
 ```

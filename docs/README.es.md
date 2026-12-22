@@ -109,9 +109,10 @@ Además:
 `res`` ``<-`` `[`mp_active_foci`](https://fdzul.github.io/densnv/reference/mp_active_foci.md)`(``geocoded_dataset ``=`` ``z``,      ``# casos geocodificados (long, lat)`\
 `                      cve_edo ``=`` ``"31"``,`\
 `                      locality ``=`` ``"Merida"``,`\
-`                      status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`                      case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `                      spatial_scale ``=`` ``400``,`\
-`                      temporal_scale ``=`` ``28``,`\
+`                      temporal_scale ``=`` ``21``,`\
+`                      active_transmission_days ``=`` ``28``,`\
 `                      min_cases ``=`` ``3``,`\
 `                      buffer_m ``=`` ``0``,`\
 `                      ref_date ``=`` ``NULL``,`\
@@ -143,7 +144,7 @@ también se puede usar sola, a nivel país, estado, municipio o localidad:
 `                level ``=`` ``"state"``,`\
 `                place ``=`` ``"REP"``,`\
 `                cve_edo ``=`` ``"12"``,`\
-`                status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`                case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `                ref_date ``=`` ``NULL``,`\
 `                period_days ``=`` ``365``,`\
 `                window_days ``=`` ``28``,`\

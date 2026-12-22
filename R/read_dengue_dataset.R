@@ -6,7 +6,9 @@
 #' @param spatial_resolution is the spatial resolution or the administrative level. The values are country, state and municipality.
 #' @param des_edo_res is a string for define the state in uppercase.
 #' @param des_mpo_res is a string for define the municipality in uppercase.
-#' @param status_caso 1 probable, 2 confirmado, & 3 descartado.
+#' @param case_status case status (SINAVE `ESTATUS_CASO`): 1 probable, 2 confirmado, 3 descartado.
+#' @param ... deprecated argument names, still accepted: `status_caso` (now
+#'   `case_status`).
 #'
 #' @return a data.table object.
 #' @export
@@ -17,9 +19,19 @@
 #' read_dengue_dataset(path = "DENGUE2_.txt",
 #'                     spatial_resolution = "state",
 #'                     des_edo_res = "NUEVO LEON",
-#'                     status_caso = c(1, 2))
+#'                     case_status = c(1, 2))
 #' }
-read_dengue_dataset <- function(path, spatial_resolution,status_caso, des_edo_res = NULL, des_mpo_res = NULL){
+read_dengue_dataset <- function(path, spatial_resolution, case_status, des_edo_res = NULL, des_mpo_res = NULL, ...){
+    # deprecated argument names (homogenised names, 22 Dec 2026)
+    dots <- list(...)
+    if("status_caso" %in% names(dots)){
+        warning("'status_caso' is deprecated; use 'case_status'.", call. = FALSE)
+        case_status <- dots$status_caso
+        dots$status_caso <- NULL
+    }
+    if(length(dots) > 0){
+        stop("unused argument(s): ", paste(names(dots), collapse = ", "))
+    }
     vect_cols <- c("FOL_ID","VEC_ID","IDE_EDA_ANO", "IDE_SEX",
                    "DES_CAL","IDE_CAL", "NUM_EXT", "NUM_INT",
                    "IDE_COL", "IDE_CP",
@@ -46,7 +58,7 @@ read_dengue_dataset <- function(path, spatial_resolution,status_caso, des_edo_re
             dplyr::filter(!DES_EDO_RES %in% c("OTROS PAISES",
                                               "OTROS PAISES DE LATINOAMERICA",
                                               "ESTADOS UNIDOS DE NORTEAMERICA")) |>
-            dplyr::filter(ESTATUS_CASO %in% c(status_caso))
+            dplyr::filter(ESTATUS_CASO %in% c(case_status))
 
     } else if(spatial_resolution == "state"){
 
@@ -59,7 +71,7 @@ read_dengue_dataset <- function(path, spatial_resolution,status_caso, des_edo_re
             dplyr::filter(!DES_EDO_RES %in% c("OTROS PAISES",
                                               "OTROS PAISES DE LATINOAMERICA",
                                               "ESTADOS UNIDOS DE NORTEAMERICA")) |>
-            dplyr::filter(ESTATUS_CASO %in% c(status_caso)) |>
+            dplyr::filter(ESTATUS_CASO %in% c(case_status)) |>
             dplyr::filter(DES_EDO_RES %in% c(des_edo_res))
 
     } else if(spatial_resolution == "municipality"){
@@ -73,7 +85,7 @@ read_dengue_dataset <- function(path, spatial_resolution,status_caso, des_edo_re
             dplyr::filter(!DES_EDO_RES %in% c("OTROS PAISES",
                                               "OTROS PAISES DE LATINOAMERICA",
                                               "ESTADOS UNIDOS DE NORTEAMERICA")) |>
-            dplyr::filter(ESTATUS_CASO %in% c(status_caso)) |>
+            dplyr::filter(ESTATUS_CASO %in% c(case_status)) |>
             dplyr::filter(DES_EDO_RES %in% c(des_edo_res)) |>
             dplyr::filter(DES_MPO_RES %in% c(des_mpo_res))
     } else{

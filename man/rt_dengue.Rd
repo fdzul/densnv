@@ -11,13 +11,14 @@ rt_dengue(
   cve_edo = NULL,
   cve_mpo = NULL,
   cve_loc = NULL,
-  status_caso = c(1, 2),
+  case_status = c(1, 2),
   ref_date = NULL,
   period_days = 365,
   window_days = 21,
   mean_si = 21,
   std_si = 6.1,
-  plot = TRUE
+  plot = TRUE,
+  ...
 )
 }
 \arguments{
@@ -43,8 +44,8 @@ or `"locality"`.}
 `"locality"`. `cve_mpo` and `cve_loc` can be vectors of the same length
 (pairs municipality-locality).}
 
-\item{status_caso}{case status: 1 probable, 2 confirmed (default
-`c(1, 2)`).}
+\item{case_status}{case status (SINAVE `ESTATUS_CASO`): 1 probable,
+2 confirmed (default `c(1, 2)`).}
 
 \item{ref_date}{reference date (`Date` or `"YYYY-MM-DD"`); NULL (default)
 uses the latest date of onset of the selected cases.}
@@ -59,6 +60,9 @@ the phase of the outbreak (default 21).}
 interval, gamma distribution (default 21 and 6.1).}
 
 \item{plot}{logical. If TRUE (default) the Rt curve is printed.}
+
+\item{...}{deprecated argument names, still accepted: `status_caso` (now
+`case_status`).}
 }
 \value{
 a list (invisibly) with:
@@ -108,7 +112,7 @@ rt_mx <- rt_dengue(dataset = dataset,
                    cve_edo = NULL,
                    cve_mpo = NULL,
                    cve_loc = NULL,
-                   status_caso = c(1, 2),
+                   case_status = c(1, 2),
                    ref_date = NULL,
                    period_days = 365,
                    window_days = 21,
@@ -124,7 +128,7 @@ rt_aca <- rt_dengue(dataset = dataset,
                     cve_edo = "12",
                     cve_mpo = "001",
                     cve_loc = "0001",
-                    status_caso = c(1, 2),
+                    case_status = c(1, 2),
                     ref_date = NULL,
                     period_days = 365,
                     window_days = 21,

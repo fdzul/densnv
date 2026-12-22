@@ -60,15 +60,16 @@ load("dengue_mx_2026.RData")
 
 
 
-|argumento      |defecto  |justificación                                                                                                     |
-|:--------------|:--------|:-----------------------------------------------------------------------------------------------------------------|
-|spatial_scale  |400      |Rango de vuelo de Aedes aegypti (metros)                                                                          |
-|temporal_scale |21       |Periodo de incubación intrínseco + extrínseco (días); el programa usa 28 días (4 semanas) como transmisión activa |
-|min_cases      |3        |Casos mínimos en la vecindad espacio-temporal para formar un foco                                                 |
-|buffer_m       |200      |Amortiguamiento alrededor de la zona de transmisión para el control (100 m equivalen a una manzana)               |
-|method         |"window" |"window": solo los casos de la ventana; "st-dbscan": cadenas de transmisión, focos nuevos y persistentes          |
-|perm_days      |365      |Días de casos para la prueba de Knox, el Rt y ST-DBSCAN                                                           |
-|n_sim          |999      |Permutaciones de la prueba de Knox                                                                                |
+|argumento                |defecto  |justificación                                                                                                                              |
+|:------------------------|:--------|:------------------------------------------------------------------------------------------------------------------------------------------|
+|spatial_scale            |400      |Rango de vuelo de Aedes aegypti (metros)                                                                                                   |
+|temporal_scale           |21       |Tiempo máximo entre los inicios de síntomas de dos casos enlazados: periodo de incubación intrínseco + extrínseco (días)                   |
+|active_transmission_days |28       |Ventana de transmisión activa (días): 21 días de incubación más una semana, para que la ventana cubra toda la última semana epidemiológica |
+|min_cases                |3        |Casos mínimos en la vecindad espacio-temporal para formar un foco                                                                          |
+|buffer_m                 |200      |Amortiguamiento alrededor de la zona de transmisión para el control (100 m equivalen a una manzana)                                        |
+|method                   |"window" |"window": solo los casos de la ventana; "st-dbscan": cadenas de transmisión, focos nuevos y persistentes                                   |
+|perm_days                |365      |Días de casos para la prueba de Knox, el Rt y ST-DBSCAN                                                                                    |
+|n_sim                    |999      |Permutaciones de la prueba de Knox                                                                                                         |
 
 
 
@@ -77,11 +78,11 @@ Las distancias se calculan en metros con la proyección **México ITRF2008 / LCC
 ## Cómo funciona
 
 1. **Localidad:** se extrae el polígono de la localidad con `rgeomex::extract_locality()` y se recortan los casos.
-2. **Ventana espacial y temporal:** la ventana son los `temporal_scale` días hasta `ref_date` (por defecto, el último inicio de síntomas).
+2. **Ventana de transmisión activa:** la ventana son los `active_transmission_days` días hasta `ref_date` (por defecto, el último inicio de síntomas).
 3. **DBSCAN** (paquete [dbscan](https://doi.org/10.18637/jss.v091.i01)): un caso es *núcleo* si tiene al menos `min_cases` casos (incluido él mismo) a `spatial_scale` metros o menos y, con ST-DBSCAN, a `temporal_scale` días o menos. Los núcleos vecinos forman el mismo foco. Un foco es **activo** si tiene al menos un caso en la ventana.
 4. **Zonas:** la zona de transmisión es la unión de círculos de `spatial_scale` metros alrededor de los casos recientes del foco; la zona de control le suma `buffer_m` metros. Se seleccionan las manzanas (INE 2020) que tocan la zona de control.
 5. **Prueba de Knox, Rt y diagnóstico** (secciones siguientes).
-6. **Mapa** interactivo (mapgl), con mapas base y capas en un control desplegable.
+6. **Mapa** interactivo (mapgl, leaflet o mapview, argumento `map_engine`), con mapas base y capas en un control desplegable, una leyenda por capa y un botón para regresar a la localidad.
 
 ## Ejemplo: Mérida
 
@@ -90,9 +91,10 @@ Las distancias se calculan en metros con la proyección **México ITRF2008 / LCC
 res <- mp_active_foci(geocoded_dataset = z,
                       cve_edo = "31",
                       locality = "Merida",
-                      status_caso = c(1, 2),
+                      case_status = c(1, 2),
                       spatial_scale = 400,
-                      temporal_scale = 28,
+                      temporal_scale = 21,
+                      active_transmission_days = 28,
                       min_cases = 3,
                       buffer_m = 0,
                       ref_date = NULL,
@@ -121,23 +123,16 @@ Resumen de los focos activos:
 sf::st_drop_geometry(res$foci)[, c("foco", "tipo", "casos", "casos_recientes",
                                    "duracion_dias", "area_transmision_km2",
                                    "manzanas")]
-#> # A tibble: 13 × 7
-#>     foco tipo        casos casos_recientes duracion_dias area_transmision_km2
-#>    <int> <chr>       <int>           <int>         <dbl>                <dbl>
-#>  1     1 Persistente    35               5           172                 1.4 
-#>  2     2 Persistente     8               3            78                 0.98
-#>  3     3 Persistente     9               2            59                 0.85
-#>  4     4 Persistente     3               1            21                 0.5 
-#>  5     5 Persistente     8               5            36                 1.28
-#>  6     6 Persistente     5               3            22                 0.5 
-#>  7     7 Persistente     4               2            14                 0.51
-#>  8     8 Persistente     3               2            23                 0.68
-#>  9     9 Persistente     3               2            15                 0.74
-#> 10    10 Persistente     3               2            19                 0.5 
-#> 11    11 Nuevo           3               3            25                 0.97
-#> 12    12 Nuevo           3               3             8                 1.04
-#> 13    13 Nuevo           4               4            16                 1.1 
-#> # ℹ 1 more variable: manzanas <int>
+#> # A tibble: 7 × 7
+#>    foco tipo   casos casos_recientes duracion_dias area_transmision_km2 manzanas
+#>   <int> <chr>  <int>           <int>         <dbl>                <dbl>    <int>
+#> 1     1 Persi…    17               3            88                 0.89      135
+#> 2     2 Persi…     5               2            23                 0.78      102
+#> 3     3 Persi…     6               1            36                 0.5        73
+#> 4     4 Persi…     4               2            33                 0.55       61
+#> 5     5 Persi…     4               3            20                 0.79       86
+#> 6     6 Persi…     5               3            32                 0.63       91
+#> 7     7 Persi…     3               2            27                 0.78       70
 ```
 
 Zonas de transmisión y manzanas a controlar (por confidencialidad, la figura no muestra los casos):
@@ -149,7 +144,7 @@ Zonas de transmisión y manzanas a controlar (por confidencialidad, la figura no
 
 ## Prueba de Knox
 
-¿Los focos son reales o podrían aparecer por azar? La **prueba de Knox** cuenta los **pares de casos** que están cerca en espacio (≤ `spatial_scale`) y en tiempo (≤ `temporal_scale`), la misma ventana que define los focos. Para saber cuántos pares esperar por azar, se **permutan las fechas** de inicio entre los casos del periodo: las ubicaciones se quedan fijas (respeta la distribución de la población) y la curva epidémica se conserva.
+¿Los focos son reales o podrían aparecer por azar? La **prueba de Knox** cuenta los **pares de casos** que están cerca en espacio (≤ `spatial_scale`) y en tiempo (≤ `temporal_scale`), las mismas distancias que enlazan los casos con ST-DBSCAN. Para saber cuántos pares esperar por azar, se **permutan las fechas** de inicio entre los casos del periodo: las ubicaciones se quedan fijas (respeta la distribución de la población) y la curva epidémica se conserva.
 
 1. **RR** = pares observados / pares esperados. RR = 1.13 indica 13% más pares cercanos de lo esperado.
 2. **Valor p** = (1 + permutaciones con tantos pares o más) / (`n_sim` + 1).
@@ -162,40 +157,34 @@ En el mapa, la zona de transmisión se colorea según la prueba por foco: **rojo
 ``` r
 res$knox[c("n_casos", "pares_espacio", "knox", "esperados", "rr", "p_value")]
 #> $n_casos
-#> [1] 960
+#> [1] 1087
 #> 
 #> $pares_espacio
-#> [1] 2302
+#> [1] 2957
 #> 
 #> $knox
-#> [1] 493
+#> [1] 426
 #> 
 #> $esperados
-#> [1] 429.5716
+#> [1] 386.1481
 #> 
 #> $rr
-#> [1] 1.147655
+#> [1] 1.103204
 #> 
 #> $p_value
-#> [1] 0.005
+#> [1] 0.026
 sf::st_drop_geometry(res$foci)[, c("foco", "knox_pares", "knox_esperados",
                                    "knox_rr", "p_value", "p_holm", "significativo")]
-#> # A tibble: 13 × 7
-#>     foco knox_pares knox_esperados knox_rr p_value p_holm significativo
-#>    <int>      <dbl>          <dbl>   <dbl>   <dbl>  <dbl> <lgl>        
-#>  1     1         40          36.8     1.09   0.295  1     FALSE        
-#>  2     2         10           3.52    2.84   0.003  0.039 TRUE         
-#>  3     3         16          14.0     1.15   0.295  1     FALSE        
-#>  4     4          5           6.75    0.74   0.829  1     FALSE        
-#>  5     5         14           8.45    1.66   0.053  0.636 FALSE        
-#>  6     6         12           8.45    1.42   0.139  1     FALSE        
-#>  7     7          6           6.37    0.94   0.594  1     FALSE        
-#>  8     8          3           1.16    2.58   0.115  1     FALSE        
-#>  9     9          7           5.04    1.39   0.215  1     FALSE        
-#> 10    10          3           1.18    2.55   0.124  1     FALSE        
-#> 11    11          2           1.88    1.07   0.547  1     FALSE        
-#> 12    12          7           7.47    0.94   0.609  1     FALSE        
-#> 13    13          9           5.46    1.65   0.107  1     FALSE
+#> # A tibble: 7 × 7
+#>    foco knox_pares knox_esperados knox_rr p_value p_holm significativo
+#>   <int>      <dbl>          <dbl>   <dbl>   <dbl>  <dbl> <lgl>        
+#> 1     1         30          31.2     0.96   0.574  1     FALSE        
+#> 2     2          7           5.78    1.21   0.355  1     FALSE        
+#> 3     3          8           3.49    2.29   0.025  0.15  FALSE        
+#> 4     4          2           0.86    2.33   0.167  0.835 FALSE        
+#> 5     5          6           1.71    3.51   0.015  0.105 FALSE        
+#> 6     6         14          11.5     1.22   0.255  1     FALSE        
+#> 7     7          4           4.63    0.86   0.68   1     FALSE
 ```
 
 Distribución de los pares bajo la hipótesis nula (fechas permutadas) y valor observado (línea roja):
@@ -243,7 +232,7 @@ De acuerdo con expertos en brotes de dengue, la transmisión pasa de focalizada 
 
 1. **Incremento sostenido y significativo:** los casos de la ventana están significativamente por arriba de la media por ventana del periodo (prueba de Poisson), la ventana previa también, y el Rt de la ventana es mayor que 1.
 2. **Casos que rebasan la capacidad operativa:** los casos por semana son más que `capacity_cases` (casos que las brigadas pueden trabajar por semana: la casa del caso y las de alrededor). Es información local que proporciona el programa; con `NULL` no se evalúa.
-3. **Casos dispersos en la localidad:** los círculos de `spatial_scale` metros alrededor de los casos recientes cubren `coverage_min` o más de la localidad (por defecto 40% con 21 días y 50% con 28 días), o `foci_min` (90%) o más de los casos recientes están en focos.
+3. **Casos dispersos en la localidad:** los círculos de `spatial_scale` metros alrededor de los casos recientes cubren `coverage_min` o más de la localidad (por defecto 40% con una ventana activa de 21 días y 50% con 28 días), o `foci_min` (90%) o más de los casos recientes están en focos.
 
 La transmisión es generalizada con el criterio 1 y, además, el 2 o el 3.
 
@@ -266,10 +255,10 @@ Si hay incremento significativo con Rt **en ascenso** pero la transmisión no es
 res$diagnostico$escenario
 #> [1] "Transmisión focalizada con casos dispersos"
 res$diagnostico$detalle
-#> [1] "Incremento: 130 casos en la ventana actual y 104 en la previa; media por ventana de 28 días en el periodo: 66 (razón 1.97, p = 2.3e-12); Rt de la ventana actual: 1.19 (IC95% 0.98 a 1.41), estable. Sostenido y significativo."
-#> [2] "Capacidad operativa: 32.5 casos por semana a trabajar (capacidad no indicada)."                                                                                                                                                 
-#> [3] "Dispersión: los casos recientes (a 400 m) cubren 20% de la localidad (umbral 50%); casos recientes en focos: 28% (umbral 90%). No dispersos en toda la localidad."                                                              
-#> [4] "Interacción espacio-temporal (Knox): Sí (RR = 1.15, p = 0.005)."
+#> [1] "Incremento: 99 casos en la ventana actual y 132 en la previa; media por ventana de 28 días en el periodo: 77.8 (razón 1.27, p = 0.012); Rt de la ventana actual: 0.82 (IC95% 0.66 a 0.99), en descenso. No."
+#> [2] "Capacidad operativa: 24.8 casos por semana a trabajar (capacidad no indicada)."                                                                                                                             
+#> [3] "Dispersión: los casos recientes (a 400 m) cubren 16% de la localidad (umbral 50%); casos recientes en focos: 16% (umbral 90%). No dispersos en toda la localidad."                                          
+#> [4] "Interacción espacio-temporal (Knox): Sí (RR = 1.1, p = 0.026)."
 res$diagnostico$accion
 #> [1] "Estrategia focalizada en las zonas de control: nebulización con máquina pesada (3 a 4 aplicaciones, una por semana), control larvario (cobertura > 85%, ICP < 3%) y termonebulización (casos de las últimas 2 semanas); priorizar los focos significativos (rojos). Además, control alrededor de los casos aislados."
 ```
@@ -291,9 +280,10 @@ for(k in seq_len(nrow(corridas))){
     mp_active_foci(geocoded_dataset = z,
                    cve_edo = corridas$cve_edo[k],
                    locality = corridas$locality[k],
-                   status_caso = c(1, 2),
+                   case_status = c(1, 2),
                    spatial_scale = 400,
-                   temporal_scale = 28,
+                   temporal_scale = 21,
+                   active_transmission_days = 28,
                    min_cases = 3,
                    buffer_m = 0,
                    ref_date = if(is.na(corridas$ref_date[k])) NULL else corridas$ref_date[k],
@@ -317,16 +307,16 @@ for(k in seq_len(nrow(corridas))){
 tabla <- do.call(rbind, filas)
 tabla[, c("localidad", "ref_date", "rt", "fase", "cobertura_casos",
           "pct_casos_en_focos", "knox_rr", "escenario", "alerta_temprana")]
-#>       localidad   ref_date   rt       fase cobertura_casos pct_casos_en_focos
-#> 1        Merida 2026-11-12 1.19    Estable            20.2                 28
-#> 2         Ticul 2026-10-15 3.04 En ascenso            77.0                 88
-#> 3 Coatzacoalcos 2026-08-15 1.39 En ascenso            34.6                 64
-#> 4 Coatzacoalcos 2026-09-15 1.29 En ascenso            40.6                 73
-#> 5 Coatzacoalcos 2026-10-15 1.37 En ascenso            63.9                 76
+#>       localidad   ref_date   rt        fase cobertura_casos pct_casos_en_focos
+#> 1        Merida 2026-12-16 0.82 En descenso            16.4                 16
+#> 2         Ticul 2026-10-15 3.04  En ascenso            77.0                 86
+#> 3 Coatzacoalcos 2026-08-15 1.38  En ascenso            33.6                 59
+#> 4 Coatzacoalcos 2026-09-15 1.29  En ascenso            40.6                 73
+#> 5 Coatzacoalcos 2026-10-15 1.37  En ascenso            63.9                 73
 #>   knox_rr                                  escenario alerta_temprana
-#> 1    1.15 Transmisión focalizada con casos dispersos           FALSE
-#> 2    1.04                   Transmisión generalizada           FALSE
-#> 3    1.27                     Transmisión focalizada            TRUE
+#> 1    1.10 Transmisión focalizada con casos dispersos           FALSE
+#> 2    1.09                   Transmisión generalizada           FALSE
+#> 3    1.22                     Transmisión focalizada            TRUE
 #> 4    1.18                     Transmisión focalizada            TRUE
 #> 5    1.11                   Transmisión generalizada           FALSE
 ```

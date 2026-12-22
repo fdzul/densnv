@@ -30,4 +30,5 @@ a ggplot2 object
 
 ``` r
 1+1
+#> [1] 2
 ```

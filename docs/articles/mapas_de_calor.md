@@ -96,7 +96,7 @@ informes y presentaciones. Necesita una API key de Google registrada con
 [`mp_heatmap`](https://fdzul.github.io/densnv/reference/mp_heatmap.md)`(``locality ``=`` ``"Merida"``,`\
 `           cve_edo ``=`` ``"31"``,`\
 `           geocoded_dataset ``=`` ``z``,`\
-`           status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`           case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `           week ``=`` ``semanas``,`\
 `           kernel ``=`` ``kernel_p90``,`\
 `           alpha ``=`` ``0.4``,`\
@@ -123,7 +123,7 @@ esas manzanas se guardan como shapefile.
 [`mp_heatmap`](https://fdzul.github.io/densnv/reference/mp_heatmap.md)`(``locality ``=`` ``"Merida"``,`\
 `           cve_edo ``=`` ``"31"``,`\
 `           geocoded_dataset ``=`` ``z``,`\
-`           status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`           case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `           week ``=`` ``semanas``,`\
 `           kernel ``=`` ``kernel_p90``,`\
 `           alpha ``=`` ``0.6``,`\
@@ -183,6 +183,6 @@ y el de focos, para decidir dónde intervenir primero.
 2.  Con pocos casos, la densidad depende mucho de cada caso; conviene
     usar al menos 4 semanas.
 3.  [`mp_heatmap()`](https://fdzul.github.io/densnv/reference/mp_heatmap.md)
-    usa los casos con estatus `status_caso`;
+    usa los casos con estatus `case_status`;
     [`mp_heatmap_edo()`](https://fdzul.github.io/densnv/reference/mp_heatmap_edo.md)
     usa todos los casos geocodificados de las semanas indicadas.

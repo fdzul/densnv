@@ -3,7 +3,8 @@
 #' Identifies the active dengue transmission foci of a locality and the blocks
 #' (manzanas) to control, using a space-time window: cases within the flight
 #' range of *Aedes aegypti* (`spatial_scale`) and within the intrinsic +
-#' extrinsic incubation periods (`temporal_scale`).
+#' extrinsic incubation periods (`temporal_scale`), in the window of active
+#' transmission (`active_transmission_days`).
 #'
 #' @param geocoded_dataset data.table or data.frame with the geocoded cases.
 #'   It must have the columns `long`, `lat` (EPSG:4326), `ESTATUS_CASO` and
@@ -11,37 +12,47 @@
 #' @param cve_edo INEGI state code of the locality (e.g. `"31"`).
 #' @param locality name of the locality, as used by
 #'   [rgeomex::extract_locality()] (e.g. `"Merida"`).
-#' @param status_caso case status to use: 1 probable, 2 confirmed (default
-#'   `c(1, 2)`).
-#' @param spatial_scale spatial window in metres: flight range of
-#'   *Aedes aegypti* (default 400).
-#' @param temporal_scale temporal window in days: intrinsic + extrinsic
-#'   incubation periods (default 21).
+#' @param case_status case status to use (SINAVE `ESTATUS_CASO`): 1 probable,
+#'   2 confirmed (default `c(1, 2)`).
+#' @param spatial_scale spatial scale in metres: maximum distance between two
+#'   linked cases, the flight range of *Aedes aegypti* (default 400).
+#' @param temporal_scale temporal scale in days: maximum time between the
+#'   onsets of two linked cases, the intrinsic + extrinsic incubation periods
+#'   (default 21). It is used by ST-DBSCAN and by the Knox test.
+#' @param active_transmission_days window of active transmission, in days up
+#'   to `ref_date` (default 28: 21 days of incubation plus one week, so that
+#'   the window covers the whole last epidemiological week). The foci with
+#'   cases in this window are active, and the diagnosis compares windows of
+#'   this length. Kept as an argument because the incubation periods may
+#'   change with the temperature.
 #' @param min_cases minimum number of cases within the space-time window to
 #'   define a focus (default 3).
 #' @param buffer_m buffer for control around the transmission zone, in metres
 #'   (default 200; about 100 m is one block).
 #' @param ref_date reference date (`Date` or `"YYYY-MM-DD"`). The cases with
-#'   onset in the `temporal_scale` days up to this date are used. If NULL
-#'   (default), the latest date of onset in the locality is used.
+#'   onset in the `active_transmission_days` days up to this date are the
+#'   recent cases. If NULL (default), the latest date of onset in the
+#'   locality is used.
 #' @param method how the foci are identified:
 #'   \describe{
 #'     \item{`"window"`}{(default) fixed window: only the cases of the last
-#'       `temporal_scale` days are used, and DBSCAN is applied with neighbours
-#'       within `spatial_scale` metres. Answers "where are the foci today?".}
+#'       `active_transmission_days` days are used, and DBSCAN is applied with
+#'       neighbours within `spatial_scale` metres. Answers "where are the
+#'       foci today?".}
 #'     \item{`"st-dbscan"`}{space-time DBSCAN: all the cases up to `ref_date`
 #'       are used, and two cases are neighbours if they are within
 #'       `spatial_scale` metres AND within `temporal_scale` days. It rebuilds
 #'       the transmission chains, so a focus can last several weeks. Active
-#'       foci are those with at least one case in the last `temporal_scale`
-#'       days; they are classified as new (started in the window) or
-#'       persistent (started before).}
+#'       foci are those with at least one case in the last
+#'       `active_transmission_days` days; they are classified as new (started
+#'       in the window) or persistent (started before).}
 #'   }
 #' @param n_sim number of permutations of the Knox test (default 999;
 #'   0 skips the test).
 #' @param perm_days period, in days up to `ref_date`, of the cases used by the
 #'   Knox test (their dates are permuted; default 365). It is also the period
-#'   used by `method = "st-dbscan"`. Must be >= `temporal_scale`.
+#'   used by `method = "st-dbscan"`. Must be >= `temporal_scale` and >=
+#'   `active_transmission_days`.
 #' @param alpha significance level of the Knox test by focus, compared with
 #'   the Holm-adjusted p-value (default 0.05).
 #' @param seed seed of the permutations, to reproduce the p-values (default
@@ -55,9 +66,9 @@
 #' @param coverage_min minimum proportion (0-1) of the locality covered by
 #'   the recent cases (circles of `spatial_scale` metres) to consider the
 #'   cases dispersed over the locality. NULL (default) depends on
-#'   `temporal_scale`: 0.40 with 21 days or less, 0.50 with 28 days or more,
-#'   and linear in between (calibrated with 71 localities, 2026; the coverage
-#'   grows with the window).
+#'   `active_transmission_days`: 0.40 with 21 days or less, 0.50 with 28 days
+#'   or more, and linear in between (calibrated with 71 localities, 2026; the
+#'   coverage grows with the window).
 #' @param foci_min proportion (0-1) of the recent cases in foci from which the
 #'   cases are also considered dispersed over the locality, whatever the
 #'   coverage (default 0.9; safeguard for large cities, where the coverage is
@@ -74,7 +85,9 @@
 #'   analysis in a collapsible control, the same colours, legend and popups.
 #'   The mapgl map opens with the Positron style of OpenFreeMap; the leaflet
 #'   and mapview maps open with Esri Light Gray. None of them needs an API
-#'   key.
+#'   key. Each layer has its own legend, shown and hidden with the layer.
+#' @param ... deprecated argument names, still accepted: `status_caso` (now
+#'   `case_status`).
 #' @param print_map logical. If TRUE (default) the map is printed; FALSE is
 #'   useful in loops over several localities or dates (the map is still
 #'   returned in `map`).
@@ -85,10 +98,11 @@
 #' @details
 #' The foci are identified with the DBSCAN criterion:
 #' \enumerate{
-#'   \item Temporal window: the window is the `temporal_scale` days up to
-#'     `ref_date` (both included). With `method = "window"` only these cases
-#'     are used; with `method = "st-dbscan"` all the cases up to `ref_date`
-#'     are used and the time difference is part of the neighbourhood.
+#'   \item Temporal window: the window of active transmission is the
+#'     `active_transmission_days` days up to `ref_date` (both included). With
+#'     `method = "window"` only these cases are used; with
+#'     `method = "st-dbscan"` all the cases up to `ref_date` are used and the
+#'     time difference (`temporal_scale`) is part of the neighbourhood.
 #'   \item Spatial window: a case is a *core* case if there are at least
 #'     `min_cases` neighbours (itself included) within `spatial_scale` metres
 #'     (and within `temporal_scale` days with ST-DBSCAN). Neighbouring core
@@ -129,7 +143,8 @@
 #' \enumerate{
 #'   \item A sustained and significant increase of the outbreak: the cases of
 #'     the current window are significantly above the mean per window of
-#'     `temporal_scale` days of the period (Poisson test, p < `alpha`), the
+#'     `active_transmission_days` days of the period (Poisson test, p <
+#'     `alpha`), the
 #'     previous window is also above that mean and the effective reproductive
 #'     number of the current window is above 1 (Rt with [rt_dengue()]: all
 #'     the cases reported in the locality, `place`, geocoded or not;
@@ -205,8 +220,9 @@
 #'     summary (`tabla`, to bind several localities), scenario
 #'     (`escenario`), operational strategy (`accion`), detail of the criteria
 #'     (`detalle`, also printed), Rt by weekly sliding windows (`rt`, object
-#'     of [EpiEstim::estimate_R()]) and its plot (`rt_plot`), cases by window of `temporal_scale` days
-#'     (`casos_ventana`, the first is the current window), cases by month
+#'     of [EpiEstim::estimate_R()]) and its plot (`rt_plot`), cases by window
+#'     of `active_transmission_days` days (`casos_ventana`, the first is the
+#'     current window), cases by month
 #'     (`casos_mes`), proportion of the pairs of cases within
 #'     `temporal_scale` days (`pct_pares_tiempo`), coverage of the locality
 #'     by the recent cases (`cobertura_casos`), recent cases in foci
@@ -239,9 +255,10 @@
 #' res <- mp_active_foci(geocoded_dataset = z,
 #'                       cve_edo = "31",
 #'                       locality = "Merida",
-#'                       status_caso = c(1, 2),
+#'                       case_status = c(1, 2),
 #'                       spatial_scale = 400,
 #'                       temporal_scale = 21,
+#'                       active_transmission_days = 28,
 #'                       min_cases = 3,
 #'                       buffer_m = 200,
 #'                       ref_date = NULL,
@@ -271,9 +288,10 @@
 #' res_st <- mp_active_foci(geocoded_dataset = z,
 #'                          cve_edo = "31",
 #'                          locality = "Merida",
-#'                          status_caso = c(1, 2),
+#'                          case_status = c(1, 2),
 #'                          spatial_scale = 400,
 #'                          temporal_scale = 21,
+#'                          active_transmission_days = 28,
 #'                          min_cases = 3,
 #'                          buffer_m = 200,
 #'                          ref_date = NULL,
@@ -295,9 +313,10 @@
 mp_active_foci <- function(geocoded_dataset,
                            cve_edo,
                            locality,
-                           status_caso = c(1, 2),
+                           case_status = c(1, 2),
                            spatial_scale = 400,
                            temporal_scale = 21,
+                           active_transmission_days = 28,
                            min_cases = 3,
                            buffer_m = 200,
                            ref_date = NULL,
@@ -315,9 +334,20 @@ mp_active_foci <- function(geocoded_dataset,
                            map_engine = c("mapgl", "leaflet", "mapview"),
                            print_map = TRUE,
                            save = FALSE,
-                           dir = "./"){
+                           dir = "./",
+                           ...){
 
     # Step 0. checks ####
+    # deprecated argument names (homogenised names, 22 Dec 2026)
+    dots <- list(...)
+    if("status_caso" %in% names(dots)){
+        warning("'status_caso' is deprecated; use 'case_status'.", call. = FALSE)
+        case_status <- dots$status_caso
+        dots$status_caso <- NULL
+    }
+    if(length(dots) > 0){
+        stop("unused argument(s): ", paste(names(dots), collapse = ", "))
+    }
     method <- match.arg(method)
     place  <- match.arg(place)
     map_engine <- match.arg(map_engine)
@@ -356,7 +386,7 @@ mp_active_foci <- function(geocoded_dataset,
         as.data.frame() |>
         a_utf8() |> 
         dplyr::filter(!is.na(long), !is.na(lat),
-                      ESTATUS_CASO %in% status_caso) |>
+                      ESTATUS_CASO %in% case_status) |>
         dplyr::mutate(onset = as.Date(FEC_INI_SIGNOS_SINT)) |>
         dplyr::filter(!is.na(onset)) |>
         sf::st_as_sf(coords = c("long", "lat"), crs = 4326)
@@ -368,13 +398,16 @@ mp_active_foci <- function(geocoded_dataset,
     }
 
     # Step 3. spatial and temporal window ####
-    # temporal window: the temporal_scale days up to ref_date (both included);
-    # spatial window: spatial_scale metres (eps of DBSCAN)
+    # window of active transmission: the active_transmission_days days up to
+    # ref_date (both included); link between cases: spatial_scale metres (eps
+    # of DBSCAN) and, with ST-DBSCAN and Knox, temporal_scale days
     ref_date <- if(is.null(ref_date)) max(z$onset) else as.Date(ref_date)
-    win_ini  <- ref_date - temporal_scale + 1          # first day of the window
+    aw       <- active_transmission_days
+    win_ini  <- ref_date - aw + 1                      # first day of the window
     per_ini  <- ref_date - perm_days + 1               # first day of the period
-    if(perm_days < temporal_scale){
-        stop("perm_days must be greater than or equal to temporal_scale.")
+    if(perm_days < max(temporal_scale, aw)){
+        stop("perm_days must be greater than or equal to temporal_scale and ",
+             "active_transmission_days.")
     }
 
     # cases of the period (perm_days up to ref_date): used by ST-DBSCAN and by
@@ -385,7 +418,7 @@ mp_active_foci <- function(geocoded_dataset,
 
     # Step 4. foci with DBSCAN (package dbscan, Hahsler et al. 2019) ####
     if(method == "window"){
-        # 4a. fixed window: only the cases of the last temporal_scale days,
+        # 4a. fixed window: only the cases of the last active_transmission_days days,
         #     neighbours = cases within spatial_scale metres
         z <- z |>
             dplyr::filter(onset >= win_ini, onset <= ref_date) |>
@@ -425,7 +458,8 @@ mp_active_foci <- function(geocoded_dataset,
     } else {
         z$reciente <- z$onset >= win_ini
 
-        # active foci: those with at least one case in the last temporal_scale days
+        # active foci: those with at least one case in the last
+        # active_transmission_days days
         activos <- unique(z$foco[!is.na(z$foco) & z$reciente])
         z$foco[!z$foco %in% activos] <- NA_integer_
         z$foco <- match(z$foco, sort(activos))           # renumber 1, 2, ...
@@ -505,14 +539,15 @@ mp_active_foci <- function(geocoded_dataset,
     }
 
     # Step 5. transmission and control zones ####
-    # the zones are built with the recent cases (last temporal_scale days) of
+    # the zones are built with the recent cases (last active_transmission_days days) of
     # each active focus: the area where transmission is happening now
     zf <- z[!is.na(z$foco) & z$reciente, ]
 
     if(nrow(zf) == 0){
         warning("No active foci between ", win_ini, " and ", ref_date, " (", min_cases,
-                " or more cases within ", spatial_scale, " m and ", temporal_scale,
-                " days).")
+                " or more cases within ", spatial_scale, " m",
+                if(method == "st-dbscan") paste0(" and ", temporal_scale, " days"),
+                ").")
         transmission <- foci <- blocks_sel <- NULL
         # the global Knox test does not need foci
         knox <- if(n_sim > 0) prueba_knox(zonas = NULL)$global else NULL
@@ -622,7 +657,7 @@ mp_active_foci <- function(geocoded_dataset,
     # coverage of the locality by the recent cases (grows with the window):
     # 0.40 with 21 days, 0.50 with 28 days, linear in between
     umbral_dispersion <- if(!is.null(coverage_min)) coverage_min else
-        min(max(0.40 + (temporal_scale - 21) * 0.10 / 7, 0.40), 0.50)
+        min(max(0.40 + (aw - 21) * 0.10 / 7, 0.40), 0.50)
     umbral_focos      <- 0.5    # recent cases in foci: focalised vs dispersed
 
     loc_m    <- sf::st_union(sf::st_make_valid(sf::st_transform(loc, crs_m)))
@@ -639,10 +674,10 @@ mp_active_foci <- function(geocoded_dataset,
     casos_mes$pct <- round(100 * casos_mes$casos / sum(casos_mes$casos), 1)
 
     # criterion 1. sustained and significant increase
-    # complete windows of temporal_scale days, backwards from ref_date
+    # complete windows of active_transmission_days days, backwards from ref_date
     # (cv[1] = current window, cv[2] = previous window)
-    n_vent <- floor(perm_days / temporal_scale)
-    cv <- tabulate(floor(as.numeric(ref_date - z_per$onset) / temporal_scale) + 1,
+    n_vent <- floor(perm_days / aw)
+    cv <- tabulate(floor(as.numeric(ref_date - z_per$onset) / aw) + 1,
                    nbins = n_vent)
     base <- if(n_vent >= 4) mean(cv[-(1:2)]) else NA_real_
     p_inc <- if(is.na(base)) NA_real_ else
@@ -660,10 +695,10 @@ mp_active_foci <- function(geocoded_dataset,
                       cve_edo = cve_edo,
                       cve_mpo = loc$CVE_MUN,
                       cve_loc = loc$CVE_LOC,
-                      status_caso = status_caso,
+                      case_status = case_status,
                       ref_date = ref_date,
                       period_days = perm_days,
-                      window_days = temporal_scale,
+                      window_days = aw,
                       mean_si = mean_si,
                       std_si = std_si,
                       plot = FALSE))),
@@ -684,7 +719,7 @@ mp_active_foci <- function(geocoded_dataset,
     # criterion 2. operational capacity
     # cases per week to work (house of the case and houses around it)
     n_manzanas <- if(is.null(blocks_sel)) 0L else nrow(blocks_sel)
-    casos_semana <- cv[1] / (temporal_scale / 7)
+    casos_semana <- cv[1] / (aw / 7)
     rebasa <- if(is.null(capacity_cases)) NA else casos_semana > capacity_cases
 
     # criterion 3. dispersion of the recent cases over the locality
@@ -756,7 +791,7 @@ mp_active_foci <- function(geocoded_dataset,
     # detail of the criteria (printed)
     detalle <- c(
         paste0("Incremento: ", cv[1], " casos en la ventana actual y ", cv[2],
-               " en la previa; media por ventana de ", temporal_scale,
+               " en la previa; media por ventana de ", aw,
                " d\u00edas en el periodo: ", round(base, 1),
                if(!is.na(razon)) paste0(" (raz\u00f3n ", round(razon, 2), ", p = ",
                                         signif(p_inc, 2), ")"),
@@ -891,19 +926,30 @@ mp_active_foci <- function(geocoded_dataset,
             dplyr::select(foco, knox_clase)
     }
 
-    # legend, shared by the three engines
-    leg_title  <- paste0("Focos activos al ", format(ref_date, "%d/%m/%Y"))
-    leg_values <- c("Caso en foco",
-                    if(method == "st-dbscan") "Caso previo del foco",
-                    "Caso aislado",
-                    if(is.null(knox) || is.null(foci)) paste0("Zona de transmisi\u00f3n (", spatial_scale, " m)")
-                    else names(col_knox),
-                    paste0("Zona de control (+", buffer_m, " m)"))
-    leg_colors <- c("#B2182B",
-                    if(method == "st-dbscan") "#F4A582",
-                    "#4D4D4D",
-                    if(is.null(knox) || is.null(foci)) "#D7191C" else unname(col_knox),
-                    "#FDAE61")
+    # legends, shared by the three engines: one legend per layer, so that each
+    # legend is shown or hidden with its layer in the layers control
+    # (names = layer names)
+    legs <- list(
+        "Casos" = list(
+            title  = paste0("Focos activos al ", format(ref_date, "%d/%m/%Y"),
+                            " (", aw, " d\u00edas)"),
+            values = c("Caso en foco",
+                       if(method == "st-dbscan") "Caso previo del foco",
+                       "Caso aislado"),
+            colors = c("#B2182B",
+                       if(method == "st-dbscan") "#F4A582",
+                       "#4D4D4D")),
+        "Zona de transmisi\u00f3n" = list(
+            title  = if(is.null(knox)) NULL
+                     else paste0("Zona de transmisi\u00f3n (", spatial_scale, " m)"),
+            values = if(is.null(knox)) paste0("Zona de transmisi\u00f3n (", spatial_scale, " m)")
+                     else names(col_knox),
+            colors = if(is.null(knox)) "#D7191C" else unname(col_knox)),
+        "Zona de control" = list(
+            title  = NULL,
+            values = paste0("Zona de control (+", buffer_m, " m)"),
+            colors = "#FDAE61"))
+    if(is.null(foci)) legs <- legs["Casos"]
     col_grupo <- c("Caso en foco" = "#B2182B", "Caso previo del foco" = "#F4A582",
                    "Caso aislado" = "#4D4D4D")
     col_clase <- c("Significativo" = unname(col_knox[1]), "RR > 1" = unname(col_knox[2]),
@@ -974,16 +1020,35 @@ mp_active_foci <- function(geocoded_dataset,
                                                                      default = "gray"),
                                     circle_stroke_color = "white",
                                     circle_stroke_width = 0.8,
-                                    popup = "popup") |>
-            mapgl::add_categorical_legend(
-                legend_title = leg_title,
-                values = leg_values,
-                colors = leg_colors,
-                patch_shape = "circle",
-                position = "top-left",
-                draggable = TRUE) |>
+                                    popup = "popup")
+
+        # one legend per layer (layer_id), shown and hidden with its layer
+        # (the layers control looks for one layer id per legend, so each
+        # legend is linked to one layer of its group);
+        # the legends stack at the top left and can be dragged; the CSS below
+        # moves them to the right of the zoom, fullscreen and home buttons
+        leg_ids <- list("Casos"                  = "casos-puntos",
+                        "Zona de transmisi\u00f3n" = "transmision-fill",
+                        "Zona de control"        = "control-fill")
+        for(i in seq_along(legs)){
+            nm <- names(legs)[i]
+            m <- mapgl::add_categorical_legend(m,
+                                               legend_title = legs[[nm]]$title,
+                                               values = legs[[nm]]$values,
+                                               colors = legs[[nm]]$colors,
+                                               patch_shape = "circle",
+                                               position = "top-left",
+                                               layer_id = leg_ids[[nm]],
+                                               draggable = TRUE,
+                                               add = i > 1)
+        }
+
+        m <- m |>
+            # zoom and fullscreen buttons at the top left, left of the legends
+            mapgl::add_navigation_control(position = "top-left") |>
             mapgl::add_fullscreen_control(position = "top-left") |>
-            mapgl::add_navigation_control() |>
+            # home: back to the extent of the locality
+            mapgl::add_reset_control(position = "top-left") |>
             mapgl::add_globe_control() |>
             mapgl::add_scale_control(position = "bottom-left") |>
             # basemaps and layers in one collapsible window
@@ -1000,20 +1065,47 @@ mp_active_foci <- function(geocoded_dataset,
                         "Zona de transmisi\u00f3n"  = "transmision-fill",
                         "Manzanas a controlar" = "manzanas-borde"),
                     list("Casos" = "casos-puntos")))
+        # layers control: wider, and with a scroll bar when the list is longer
+        # than the map. Legends of the top left: 40 px from the edge (right of
+        # the buttons), for every legend, also when the first one is hidden
+        # (the :is() selector outranks mapgl's own rule; a dragged legend
+        # keeps the position given by the drag)
+        m <- htmlwidgets::prependContent(m, htmltools::tags$style(htmltools::HTML(
+            ".layers-control {width: 180px !important;}
+             .mapboxgl-legend.top-left:is(.top-left, #mapgl-no-id) {left: 40px;}
+             .layers-control .layers-list {max-height: calc(100vh - 140px);
+                                           overflow-y: auto;}")))
     }
 
     # Step 6.2. leaflet and mapview: same basemaps, layers, colours and legend ####
     if(map_engine %in% c("leaflet", "mapview")){
+        bb <- as.numeric(sf::st_bbox(loc))
+        # bounds of the locality for the home button, written with "." as the
+        # decimal mark whatever the locale ([[lat_min, lon_min], [lat_max, lon_max]])
+        bb_js <- paste0("[", as.character(bb[2]), ", ", as.character(bb[1]), "], [",
+                        as.character(bb[4]), ", ", as.character(bb[3]), "]")
         add_style <- function(lf){
             for(nm in names(basemaps)){
                 lf <- leaflet::addTiles(lf, urlTemplate = basemaps[[nm]]$tiles,
                                         attribution = basemaps[[nm]]$attribution,
                                         group = nm)
             }
+            # home: back to the extent of the locality (below the zoom, above
+            # the legends)
+            lf <- leaflet::addEasyButton(lf, leaflet::easyButton(
+                icon = "fa-home", title = "Extensi\u00f3n de la localidad",
+                position = "topleft",
+                onClick = htmlwidgets::JS(paste0(
+                    "function(btn, map){ map.fitBounds([", bb_js, "]); }"))))
+            # one legend per layer (group), shown and hidden with its layer
+            for(nm in names(legs)){
+                lf <- leaflet::addLegend(lf, position = "topleft",
+                                         colors = legs[[nm]]$colors,
+                                         labels = legs[[nm]]$values,
+                                         title = legs[[nm]]$title,
+                                         opacity = 1, group = nm)
+            }
             lf <- lf |>
-                leaflet::addLegend(position = "topleft", colors = leg_colors,
-                                   labels = leg_values, title = leg_title,
-                                   opacity = 1) |>
                 leaflet::addScaleBar(position = "bottomleft") |>
                 leaflet::hideGroup(setdiff(names(basemaps), "Esri Light Gray")) |>
                 leaflet::addLayersControl(
@@ -1029,7 +1121,6 @@ mp_active_foci <- function(geocoded_dataset,
     }
 
     if(map_engine == "leaflet"){
-        bb <- as.numeric(sf::st_bbox(loc))
         m <- leaflet::leaflet() |>
             leaflet::addPolygons(data = loc, fill = FALSE, color = "#444444",
                                  weight = 1.2, group = "L\u00edmite de la localidad")
@@ -1057,36 +1148,43 @@ mp_active_foci <- function(geocoded_dataset,
     }
 
     if(map_engine == "mapview"){
+        # mapview draws the layers of one colour (limit of the locality and
+        # control zone); the layers coloured by class (transmission zone by
+        # the Knox test, cases by group) are added with leaflet, with the
+        # colour of each feature given directly: mapview's zcol does not keep
+        # the colour of each class when some classes are absent
         m <- mapview::mapview(loc, alpha.regions = 0, color = "#444444", lwd = 1.2,
                               layer.name = "L\u00edmite de la localidad",
                               map.types = "Esri.WorldGrayCanvas", legend = FALSE,
                               homebutton = FALSE, popup = FALSE, label = FALSE)
         if(!is.null(foci)){
-            trans_mv <- sf::st_transform(trans_map, 4326) |>
-                dplyr::mutate(knox_clase = factor(knox_clase, levels = names(col_clase)))
             m <- m +
                 mapview::mapview(sf::st_transform(foci_map, 4326),
                                  col.regions = "#FDAE61", alpha.regions = 0.25,
                                  color = "#F46D43", lwd = 1.5,
                                  popup = foci_map$popup, label = FALSE,
                                  layer.name = "Zona de control", legend = FALSE,
-                                 homebutton = FALSE) +
-                mapview::mapview(trans_mv, zcol = "knox_clase",
-                                 col.regions = unname(col_clase), alpha.regions = 0.4,
-                                 lwd = 0, layer.name = "Zona de transmisi\u00f3n",
-                                 legend = FALSE, homebutton = FALSE, label = FALSE) +
-                mapview::mapview(sf::st_transform(blocks_sel, 4326),
-                                 alpha.regions = 0, color = "#7F2704", lwd = 0.6,
-                                 layer.name = "Manzanas a controlar", legend = FALSE,
-                                 homebutton = FALSE, popup = FALSE, label = FALSE)
+                                 homebutton = FALSE)
+            m@map <- m@map |>
+                leaflet::addPolygons(data = sf::st_transform(trans_map, 4326),
+                                     fillColor = unname(col_clase[trans_map$knox_clase]),
+                                     fillOpacity = 0.4, stroke = FALSE,
+                                     group = "Zona de transmisi\u00f3n") |>
+                leaflet::addPolygons(data = sf::st_transform(blocks_sel, 4326),
+                                     fill = FALSE, color = "#7F2704", weight = 0.6,
+                                     group = "Manzanas a controlar")
         }
-        cases_mv <- cases |>
-            dplyr::mutate(grupo = factor(grupo, levels = names(col_grupo)))
-        m <- m +
-            mapview::mapview(cases_mv, zcol = "grupo", col.regions = unname(col_grupo),
-                             color = "white", lwd = 0.8, alpha.regions = 1, cex = 4,
-                             popup = cases$popup, label = FALSE,
-                             layer.name = "Casos", legend = FALSE, homebutton = FALSE)
+        m@map <- m@map |>
+            leaflet::addCircleMarkers(data = cases, radius = 4,
+                                      fillColor = unname(col_grupo[cases$grupo]),
+                                      fillOpacity = 1, color = "white", weight = 0.8,
+                                      popup = ~popup, group = "Casos")
+        # remove the layers control, scale bar and home button of mapview,
+        # so that the map has only the controls of the common style
+        m@map$x$calls <- Filter(function(cl) !cl$method %in% c("addLayersControl",
+                                                               "addScaleBar",
+                                                               "addHomeButton"),
+                                m@map$x$calls)
         m@map <- add_style(m@map)
     }
 

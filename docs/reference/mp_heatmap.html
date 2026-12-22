@@ -62,7 +62,7 @@
 <span>  <span class="va">locality</span>,</span>
 <span>  <span class="va">cve_edo</span>,</span>
 <span>  <span class="va">geocoded_dataset</span>,</span>
-<span>  <span class="va">status_caso</span>,</span>
+<span>  <span class="va">case_status</span>,</span>
 <span>  <span class="va">week</span>,</span>
 <span>  <span class="va">kernel</span>,</span>
 <span>  <span class="va">alpha</span>,</span>
@@ -70,7 +70,8 @@
 <span>  <span class="va">map_type</span>,</span>
 <span>  <span class="va">static</span>,</span>
 <span>  palette <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">save</span></span>
+<span>  <span class="va">save</span>,</span>
+<span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -90,7 +91,7 @@
 <dd><p>is geocoded dataset.</p></dd>
 
 
-<dt id="arg-status-caso">status_caso<a class="anchor" aria-label="anchor" href="#arg-status-caso"></a></dt>
+<dt id="arg-case-status">case_status<a class="anchor" aria-label="anchor" href="#arg-case-status"></a></dt>
 <dd><p>It is a numerical value to select the Status of the case. There are three options, 1 for the probable cases database, 2 for the confirmed cases database, and 3 for the discarded cases database.</p></dd>
 
 
@@ -125,6 +126,11 @@
 <dt id="arg-save">save<a class="anchor" aria-label="anchor" href="#arg-save"></a></dt>
 <dd><p>is a logical value, if value == TRUE, the funcion save the blocks.</p></dd>
 
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>deprecated argument names, still accepted: `status_caso` (now
+`case_status`).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -137,7 +143,9 @@
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fl">1</span><span class="op">+</span><span class="fl">1</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fl">1</span><span class="op">+</span><span class="fl">1</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

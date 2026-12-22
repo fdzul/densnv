@@ -127,9 +127,10 @@
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/mp_active_foci.html">mp_active_foci</a></span><span class="op">(</span>geocoded_dataset <span class="op">=</span> <span class="va">z</span>,      <span class="co"># geocoded cases (long, lat)</span></span>
 <span>                      cve_edo <span class="op">=</span> <span class="st">"31"</span>,</span>
 <span>                      locality <span class="op">=</span> <span class="st">"Merida"</span>,</span>
-<span>                      status_caso <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                      case_status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>                      spatial_scale <span class="op">=</span> <span class="fl">400</span>,</span>
-<span>                      temporal_scale <span class="op">=</span> <span class="fl">28</span>,</span>
+<span>                      temporal_scale <span class="op">=</span> <span class="fl">21</span>,</span>
+<span>                      active_transmission_days <span class="op">=</span> <span class="fl">28</span>,</span>
 <span>                      min_cases <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>                      buffer_m <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>                      ref_date <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -158,7 +159,7 @@
 <span>                level <span class="op">=</span> <span class="st">"state"</span>,</span>
 <span>                place <span class="op">=</span> <span class="st">"REP"</span>,</span>
 <span>                cve_edo <span class="op">=</span> <span class="st">"12"</span>,</span>
-<span>                status_caso <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                case_status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>                ref_date <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>                period_days <span class="op">=</span> <span class="fl">365</span>,</span>
 <span>                window_days <span class="op">=</span> <span class="fl">28</span>,</span>

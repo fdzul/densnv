@@ -104,7 +104,7 @@ The `place` argument sets which place is used to select the cases:
 `            level ``=`` ``"state"``,`\
 `            place ``=`` ``p``,`\
 `            cve_edo ``=`` ``"09"``,`\
-`            status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`            case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `            ref_date ``=`` ``NULL``,`\
 `            period_days ``=`` ``365``,`\
 `            window_days ``=`` ``28``,`\
@@ -128,7 +128,7 @@ The `place` argument sets which place is used to select the cases:
 `                   cve_edo ``=`` ``NULL``,`\
 `                   cve_mpo ``=`` ``NULL``,`\
 `                   cve_loc ``=`` ``NULL``,`\
-`                   status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`                   case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `                   ref_date ``=`` ``NULL``,`\
 `                   period_days ``=`` ``365``,`\
 `                   window_days ``=`` ``28``,`\
@@ -151,7 +151,7 @@ plot of chunk country
 `                    level ``=`` ``"state"``,`\
 `                    place ``=`` ``"REP"``,`\
 `                    cve_edo ``=`` ``"12"``,`\
-`                    status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`                    case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `                    ref_date ``=`` ``NULL``,`\
 `                    period_days ``=`` ``365``,`\
 `                    window_days ``=`` ``28``,`\
@@ -175,7 +175,7 @@ plot of chunk state
 `                    place ``=`` ``"REP"``,`\
 `                    cve_edo ``=`` ``"12"``,`\
 `                    cve_mpo ``=`` ``"001"``,`\
-`                    status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`                    case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `                    ref_date ``=`` ``NULL``,`\
 `                    period_days ``=`` ``365``,`\
 `                    window_days ``=`` ``28``,`\
@@ -200,7 +200,7 @@ plot of chunk municipality
 `                    cve_edo ``=`` ``"31"``,`\
 `                    cve_mpo ``=`` ``"050"``,`\
 `                    cve_loc ``=`` ``"0001"``,`\
-`                    status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`                    case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `                    ref_date ``=`` ``NULL``,`\
 `                    period_days ``=`` ``365``,`\
 `                    window_days ``=`` ``28``,`\
@@ -226,7 +226,7 @@ The blue line marks the beginning of the window and the dashed line, Rt
 [`do.call`](https://rdrr.io/r/base/do.call.html)`(``rbind``, `[`lapply`](https://rdrr.io/r/base/lapply.html)`(``windows``, ``function``(``w``)``{`\
 `  ``r`` ``<-`` `[`rt_dengue`](https://fdzul.github.io/densnv/reference/rt_dengue.md)`(``dataset ``=`` ``z``, level ``=`` ``"locality"``, place ``=`` ``"REP"``,`\
 `                 cve_edo ``=`` ``"31"``, cve_mpo ``=`` ``"050"``, cve_loc ``=`` ``"0001"``,`\
-`                 status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, ref_date ``=`` ``NULL``, period_days ``=`` ``365``,`\
+`                 case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, ref_date ``=`` ``NULL``, period_days ``=`` ``365``,`\
 `                 window_days ``=`` ``w``, mean_si ``=`` ``21``, std_si ``=`` ``6.1``, plot ``=`` ``FALSE``)``$``rt_ventana`\
 `  `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``window_days ``=`` ``w``, cases ``=`` ``r``$``casos``, rt ``=`` `[`round`](https://rdrr.io/r/base/Round.html)`(``r``$``rt``, ``2``)``,`\
 `             cri95 ``=`` `[`paste`](https://rdrr.io/r/base/paste.html)`(`[`round`](https://rdrr.io/r/base/Round.html)`(``r``$``rt_inf``, ``2``)``, ``"to"``, `[`round`](https://rdrr.io/r/base/Round.html)`(``r``$``rt_sup``, ``2``)``)``,`\
@@ -247,7 +247,7 @@ Longer windows have more cases and narrower intervals; Rt is smoothed.
 [`do.call`](https://rdrr.io/r/base/do.call.html)`(``rbind``, `[`lapply`](https://rdrr.io/r/base/lapply.html)`(``si``, ``function``(``m``)``{`\
 `  ``r`` ``<-`` `[`rt_dengue`](https://fdzul.github.io/densnv/reference/rt_dengue.md)`(``dataset ``=`` ``z``, level ``=`` ``"locality"``, place ``=`` ``"REP"``,`\
 `                 cve_edo ``=`` ``"31"``, cve_mpo ``=`` ``"050"``, cve_loc ``=`` ``"0001"``,`\
-`                 status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, ref_date ``=`` ``NULL``, period_days ``=`` ``365``,`\
+`                 case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, ref_date ``=`` ``NULL``, period_days ``=`` ``365``,`\
 `                 window_days ``=`` ``28``, mean_si ``=`` ``m``, std_si ``=`` ``6.1``, plot ``=`` ``FALSE``)``$``rt_ventana`\
 `  `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``mean_si ``=`` ``m``, rt ``=`` `[`round`](https://rdrr.io/r/base/Round.html)`(``r``$``rt``, ``2``)``,`\
 `             cri95 ``=`` `[`paste`](https://rdrr.io/r/base/paste.html)`(`[`round`](https://rdrr.io/r/base/Round.html)`(``r``$``rt_inf``, ``2``)``, ``"to"``, `[`round`](https://rdrr.io/r/base/Round.html)`(``r``$``rt_sup``, ``2``)``)``,`\

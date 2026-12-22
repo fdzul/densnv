@@ -3,7 +3,8 @@
 Identifies the active dengue transmission foci of a locality and the
 blocks (manzanas) to control, using a space-time window: cases within
 the flight range of \*Aedes aegypti\* (\`spatial_scale\`) and within the
-intrinsic + extrinsic incubation periods (\`temporal_scale\`).
+intrinsic + extrinsic incubation periods (\`temporal_scale\`), in the
+window of active transmission (\`active_transmission_days\`).
 
 ## Usage
 
@@ -12,9 +13,10 @@ mp_active_foci(
   geocoded_dataset,
   cve_edo,
   locality,
-  status_caso = c(1, 2),
+  case_status = c(1, 2),
   spatial_scale = 400,
   temporal_scale = 21,
+  active_transmission_days = 28,
   min_cases = 3,
   buffer_m = 200,
   ref_date = NULL,
@@ -32,7 +34,8 @@ mp_active_foci(
   map_engine = c("mapgl", "leaflet", "mapview"),
   print_map = TRUE,
   save = FALSE,
-  dir = "./"
+  dir = "./",
+  ...
 )
 ```
 
@@ -53,19 +56,30 @@ mp_active_foci(
   name of the locality, as used by \[rgeomex::extract_locality()\] (e.g.
   \`"Merida"\`).
 
-- status_caso:
+- case_status:
 
-  case status to use: 1 probable, 2 confirmed (default \`c(1, 2)\`).
+  case status to use (SINAVE \`ESTATUS_CASO\`): 1 probable, 2 confirmed
+  (default \`c(1, 2)\`).
 
 - spatial_scale:
 
-  spatial window in metres: flight range of \*Aedes aegypti\* (default
-  400).
+  spatial scale in metres: maximum distance between two linked cases,
+  the flight range of \*Aedes aegypti\* (default 400).
 
 - temporal_scale:
 
-  temporal window in days: intrinsic + extrinsic incubation periods
-  (default 21).
+  temporal scale in days: maximum time between the onsets of two linked
+  cases, the intrinsic + extrinsic incubation periods (default 21). It
+  is used by ST-DBSCAN and by the Knox test.
+
+- active_transmission_days:
+
+  window of active transmission, in days up to \`ref_date\` (default 28:
+  21 days of incubation plus one week, so that the window covers the
+  whole last epidemiological week). The foci with cases in this window
+  are active, and the diagnosis compares windows of this length. Kept as
+  an argument because the incubation periods may change with the
+  temperature.
 
 - min_cases:
 
@@ -80,8 +94,9 @@ mp_active_foci(
 - ref_date:
 
   reference date (\`Date\` or \`"YYYY-MM-DD"\`). The cases with onset in
-  the \`temporal_scale\` days up to this date are used. If NULL
-  (default), the latest date of onset in the locality is used.
+  the \`active_transmission_days\` days up to this date are the recent
+  cases. If NULL (default), the latest date of onset in the locality is
+  used.
 
 - method:
 
@@ -90,9 +105,9 @@ mp_active_foci(
   \`"window"\`
 
   : (default) fixed window: only the cases of the last
-    \`temporal_scale\` days are used, and DBSCAN is applied with
-    neighbours within \`spatial_scale\` metres. Answers "where are the
-    foci today?".
+    \`active_transmission_days\` days are used, and DBSCAN is applied
+    with neighbours within \`spatial_scale\` metres. Answers "where are
+    the foci today?".
 
   \`"st-dbscan"\`
 
@@ -100,9 +115,9 @@ mp_active_foci(
     two cases are neighbours if they are within \`spatial_scale\` metres
     AND within \`temporal_scale\` days. It rebuilds the transmission
     chains, so a focus can last several weeks. Active foci are those
-    with at least one case in the last \`temporal_scale\` days; they are
-    classified as new (started in the window) or persistent (started
-    before).
+    with at least one case in the last \`active_transmission_days\`
+    days; they are classified as new (started in the window) or
+    persistent (started before).
 
 - n_sim:
 
@@ -113,7 +128,8 @@ mp_active_foci(
 
   period, in days up to \`ref_date\`, of the cases used by the Knox test
   (their dates are permuted; default 365). It is also the period used by
-  \`method = "st-dbscan"\`. Must be \>= \`temporal_scale\`.
+  \`method = "st-dbscan"\`. Must be \>= \`temporal_scale\` and \>=
+  \`active_transmission_days\`.
 
 - alpha:
 
@@ -148,10 +164,10 @@ mp_active_foci(
 
   minimum proportion (0-1) of the locality covered by the recent cases
   (circles of \`spatial_scale\` metres) to consider the cases dispersed
-  over the locality. NULL (default) depends on \`temporal_scale\`: 0.40
-  with 21 days or less, 0.50 with 28 days or more, and linear in between
-  (calibrated with 71 localities, 2026; the coverage grows with the
-  window).
+  over the locality. NULL (default) depends on
+  \`active_transmission_days\`: 0.40 with 21 days or less, 0.50 with 28
+  days or more, and linear in between (calibrated with 71 localities,
+  2026; the coverage grows with the window).
 
 - foci_min:
 
@@ -169,7 +185,8 @@ mp_active_foci(
   the analysis in a collapsible control, the same colours, legend and
   popups. The mapgl map opens with the Positron style of OpenFreeMap;
   the leaflet and mapview maps open with Esri Light Gray. None of them
-  needs an API key.
+  needs an API key. Each layer has its own legend, shown and hidden with
+  the layer.
 
 - print_map:
 
@@ -185,6 +202,11 @@ mp_active_foci(
 - dir:
 
   directory where the blocks are saved (with "/" at the end).
+
+- ...:
+
+  deprecated argument names, still accepted: \`status_caso\` (now
+  \`case_status\`).
 
 ## Value
 
@@ -232,21 +254,22 @@ a list (invisibly) with:
   strategy (\`accion\`), detail of the criteria (\`detalle\`, also
   printed), Rt by weekly sliding windows (\`rt\`, object of
   \[EpiEstim::estimate_R()\]) and its plot (\`rt_plot\`), cases by
-  window of \`temporal_scale\` days (\`casos_ventana\`, the first is the
-  current window), cases by month (\`casos_mes\`), proportion of the
-  pairs of cases within \`temporal_scale\` days (\`pct_pares_tiempo\`),
-  coverage of the locality by the recent cases (\`cobertura_casos\`),
-  recent cases in foci (\`pct_casos_en_focos\`) and area of the
-  transmission zones (\`pct_area_transmision\`).
+  window of \`active_transmission_days\` days (\`casos_ventana\`, the
+  first is the current window), cases by month (\`casos_mes\`),
+  proportion of the pairs of cases within \`temporal_scale\` days
+  (\`pct_pares_tiempo\`), coverage of the locality by the recent cases
+  (\`cobertura_casos\`), recent cases in foci (\`pct_casos_en_focos\`)
+  and area of the transmission zones (\`pct_area_transmision\`).
 
 ## Details
 
 The foci are identified with the DBSCAN criterion:
 
-1.  Temporal window: the window is the \`temporal_scale\` days up to
-    \`ref_date\` (both included). With \`method = "window"\` only these
-    cases are used; with \`method = "st-dbscan"\` all the cases up to
-    \`ref_date\` are used and the time difference is part of the
+1.  Temporal window: the window of active transmission is the
+    \`active_transmission_days\` days up to \`ref_date\` (both
+    included). With \`method = "window"\` only these cases are used;
+    with \`method = "st-dbscan"\` all the cases up to \`ref_date\` are
+    used and the time difference (\`temporal_scale\`) is part of the
     neighbourhood.
 
 2.  Spatial window: a case is a \*core\* case if there are at least
@@ -292,7 +315,7 @@ dengue outbreak experts, transmission becomes generalised with:
 
 1.  A sustained and significant increase of the outbreak: the cases of
     the current window are significantly above the mean per window of
-    \`temporal_scale\` days of the period (Poisson test, p \<
+    \`active_transmission_days\` days of the period (Poisson test, p \<
     \`alpha\`), the previous window is also above that mean and the
     effective reproductive number of the current window is above 1 (Rt
     with \[rt_dengue()\]: all the cases reported in the locality,
@@ -383,9 +406,10 @@ if (FALSE) { # \dontrun{
 res <- mp_active_foci(geocoded_dataset = z,
                       cve_edo = "31",
                       locality = "Merida",
-                      status_caso = c(1, 2),
+                      case_status = c(1, 2),
                       spatial_scale = 400,
                       temporal_scale = 21,
+                      active_transmission_days = 28,
                       min_cases = 3,
                       buffer_m = 200,
                       ref_date = NULL,
@@ -415,9 +439,10 @@ res$diagnostico$casos_mes   # cases by month of the period
 res_st <- mp_active_foci(geocoded_dataset = z,
                          cve_edo = "31",
                          locality = "Merida",
-                         status_caso = c(1, 2),
+                         case_status = c(1, 2),
                          spatial_scale = 400,
                          temporal_scale = 21,
+                         active_transmission_days = 28,
                          min_cases = 3,
                          buffer_m = 200,
                          ref_date = NULL,

@@ -97,7 +97,7 @@ reports and presentations. It needs a Google API key registered with
 [`mp_heatmap`](https://fdzul.github.io/densnv/reference/mp_heatmap.md)`(``locality ``=`` ``"Merida"``,`\
 `           cve_edo ``=`` ``"31"``,`\
 `           geocoded_dataset ``=`` ``z``,`\
-`           status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`           case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `           week ``=`` ``weeks``,`\
 `           kernel ``=`` ``kernel_p90``,`\
 `           alpha ``=`` ``0.4``,`\
@@ -124,7 +124,7 @@ saved as a shapefile.
 [`mp_heatmap`](https://fdzul.github.io/densnv/reference/mp_heatmap.md)`(``locality ``=`` ``"Merida"``,`\
 `           cve_edo ``=`` ``"31"``,`\
 `           geocoded_dataset ``=`` ``z``,`\
-`           status_caso ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
+`           case_status ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``,`\
 `           week ``=`` ``weeks``,`\
 `           kernel ``=`` ``kernel_p90``,`\
 `           alpha ``=`` ``0.6``,`\
@@ -184,6 +184,6 @@ foci tell where to intervene first.
 2.  With few cases the density depends a lot on each case; use at least
     4 weeks.
 3.  [`mp_heatmap()`](https://fdzul.github.io/densnv/reference/mp_heatmap.md)
-    uses the cases with status `status_caso`;
+    uses the cases with status `case_status`;
     [`mp_heatmap_edo()`](https://fdzul.github.io/densnv/reference/mp_heatmap_edo.md)
     uses all the geocoded cases of the given weeks.

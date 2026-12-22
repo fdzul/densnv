@@ -3,7 +3,7 @@
 #' @param locality is the locality locality target.
 #' @param cve_edo is a string of the state id.
 #' @param geocoded_dataset is geocoded dataset.
-#' @param status_caso It is a numerical value to select the Status of the case. There are three options, 1 for the probable cases database, 2 for the confirmed cases database, and 3 for the discarded cases database.
+#' @param case_status It is a numerical value to select the Status of the case. There are three options, 1 for the probable cases database, 2 for the confirmed cases database, and 3 for the discarded cases database.
 #' @param zoom map zoom; an integer from 3 (continent) to 21 (building), default value 10 (city).
 #' @param week It is epidemiological week.
 #' @param kernel It is kernel density for select the blocks.
@@ -12,6 +12,8 @@
 #' @param static is a logical value, if static == TRUE the map is static, else (statis = FALSE) the maps is interactive.
 #' @param palette is the palette for kde. example palette = viridis::turbo.
 #' @param save is a logical value, if value == TRUE, the funcion save the blocks.
+#' @param ... deprecated argument names, still accepted: `status_caso` (now
+#'   `case_status`).
 #' @author Felipe Antonio Dzul Manzanilla \email{felipe.dzul.m@gmail.com}
 #' @return ggplot object
 #' @export
@@ -20,7 +22,7 @@
 mp_heatmap <- function(locality,
                        cve_edo,
                        geocoded_dataset,
-                       status_caso,
+                       case_status,
                        week,
                        kernel,
                        alpha,
@@ -28,12 +30,24 @@ mp_heatmap <- function(locality,
                        map_type,
                        static,
                        palette = NULL,
-                       save){
+                       save,
+                       ...){
+
+    # deprecated argument names (homogenised names, 22 Dec 2026)
+    dots <- list(...)
+    if("status_caso" %in% names(dots)){
+        warning("'status_caso' is deprecated; use 'case_status'.", call. = FALSE)
+        case_status <- dots$status_caso
+        dots$status_caso <- NULL
+    }
+    if(length(dots) > 0){
+        stop("unused argument(s): ", paste(names(dots), collapse = ", "))
+    }
 
     # Step 1. transform dataset #####
     z <- geocoded_dataset |>
         #dplyr::filter(accuracy != "locality") |>
-        dplyr::filter(ESTATUS_CASO %in% c(status_caso)) |>
+        dplyr::filter(ESTATUS_CASO %in% c(case_status)) |>
         dplyr::mutate(x = long,
                       y = lat) |>
         sf::st_as_sf(coords = c("long", "lat"),
