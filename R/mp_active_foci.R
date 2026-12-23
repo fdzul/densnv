@@ -915,9 +915,9 @@ mp_active_foci <- function(geocoded_dataset,
 
     # colours of the transmission zone by the Knox test (names = legend labels)
     col_knox <- c("#D7191C", "#FFC300", "#969696")
-    names(col_knox) <- c(paste0("Transmisi\u00f3n significativa (Knox, p Holm < ", alpha, ")"),
-                         "Exceso no significativo (Knox RR > 1)",
-                         "Sin exceso (Knox RR \u2264 1)")
+    names(col_knox) <- c(paste0("Transmisi\u00f3n significativa<br>(Knox, p Holm < ", alpha, ")"),
+                         "Exceso no significativo<br>(Knox RR > 1)",
+                         "Sin exceso<br>(Knox RR \u2264 1)")
 
     if(!is.null(foci)){
         foci_map <- foci |>
@@ -1093,16 +1093,17 @@ mp_active_foci <- function(geocoded_dataset,
                         "Zona de transmisi\u00f3n"  = "transmision-fill",
                         "Manzanas a controlar" = "manzanas-borde"),
                     list("Casos" = "casos-puntos")))
-        # layers control: wider, and with a scroll bar when the list is longer
-        # than the map. Legends of the top left: 40 px from the edge (right of
-        # the buttons), for every legend, also when the first one is hidden
-        # (the :is() selector outranks mapgl's own rule; a dragged legend
-        # keeps the position given by the drag)
+        # layers control: wider only when it is open (closed, only its icon),
+        # with a scroll bar when the list is longer than the map (the
+        # !important outranks mapgl's own 500 px rule). Legends of the top
+        # left: 40 px from the edge (right of the buttons), for every legend,
+        # also when the first one is hidden (the :is() selector outranks
+        # mapgl's own rule; a dragged legend keeps the position of the drag)
         m <- htmlwidgets::prependContent(m, htmltools::tags$style(htmltools::HTML(
-            ".layers-control {width: 180px !important;}
-             .mapboxgl-legend.top-left:is(.top-left, #mapgl-no-id) {left: 40px;}
-             .layers-control .layers-list {max-height: calc(100vh - 140px);
-                                           overflow-y: auto;}")))
+            ".layers-control.open {width: 180px !important;}
+             .layers-control.collapsible.open .layers-list {
+                 max-height: calc(100vh - 140px) !important; overflow-y: auto;}
+             .mapboxgl-legend.top-left:is(.top-left, #mapgl-no-id) {left: 40px;}")))
     }
 
     # Step 6.2. leaflet and mapview: same basemaps, layers, colours and legend ####
