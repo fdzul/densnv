@@ -24,7 +24,7 @@ referencia), cada foco recibe un estado:
 | estado | significado | color |
 |:---|:---|:---|
 | Foco activo | Todos sus casos iniciaron en la ventana: es un foco nuevo | Rojo |
-| Foco persistente | Tiene casos en la ventana, pero empezó antes | Naranja |
+| Foco recurrente | Tiene casos en la ventana, pero empezó antes | Naranja |
 | Foco inactivo | No tiene casos en la ventana | Gris |
 
 ### En qué se distingue de las otras funciones espacio-temporales
@@ -109,11 +109,11 @@ cadenas y focos, y los focos por estado:
 `res``$``summary`\
 `#>     ref_date spatial_scale temporal_scale active_transmission_days case_status`\
 `#> 1 2024-12-30           400             21                       28         1,2`\
-`#>   cases links chains foci active persistent inactive cases_in_foci`\
-`#> 1  1680  4272    514   89      3          9       77          1112`
+`#>   cases links chains foci active recurrent inactive cases_in_foci`\
+`#> 1  1680  4272    514   89      3         9       77          1112`
 
 De los 1680 casos, 1112 (66%) pertenecen a alguno de los 89 focos. Al
-30/12/2024 hay 3 focos activos (nuevos), 9 persistentes y 77 inactivos.
+30/12/2024 hay 3 focos activos (nuevos), 9 recurrentes y 77 inactivos.
 
 `foci_table` describe cada foco. Los más grandes:
 
@@ -131,17 +131,17 @@ De los 1680 casos, 1112 (66%) pertenecen a alguno de los 89 focos. Al
 `#> 61    61       9  2024-09-29 2024-11-18            51           FALSE`\
 `#> 2      2       8  2024-04-15 2024-05-22            38           FALSE`\
 `#> 18    18       8  2024-07-17 2024-10-08            84           FALSE`\
-`#>    started_in_window     focus_status`\
-`#> 5              FALSE Foco persistente`\
-`#> 12             FALSE Foco persistente`\
-`#> 14             FALSE Foco persistente`\
-`#> 22             FALSE Foco persistente`\
-`#> 23             FALSE Foco persistente`\
-`#> 33             FALSE    Foco inactivo`\
-`#> 7              FALSE    Foco inactivo`\
-`#> 61             FALSE    Foco inactivo`\
-`#> 2              FALSE    Foco inactivo`\
-`#> 18             FALSE    Foco inactivo`
+`#>    started_in_window    focus_status`\
+`#> 5              FALSE Foco recurrente`\
+`#> 12             FALSE Foco recurrente`\
+`#> 14             FALSE Foco recurrente`\
+`#> 22             FALSE Foco recurrente`\
+`#> 23             FALSE Foco recurrente`\
+`#> 33             FALSE   Foco inactivo`\
+`#> 7              FALSE   Foco inactivo`\
+`#> 61             FALSE   Foco inactivo`\
+`#> 2              FALSE   Foco inactivo`\
+`#> 18             FALSE   Foco inactivo`
 
 `duration_days` cuenta los días de calendario del primer al último
 inicio de síntomas, ambos incluidos. La duración de los focos por
@@ -150,10 +150,10 @@ estado:
 \
 [`aggregate`](https://rdrr.io/r/stats/aggregate.html)`(``duration_days`` ``~`` ``focus_status``, data ``=`` ``ft``,`\
 `          FUN ``=`` ``function``(``d``)`` `[`c`](https://rdrr.io/r/base/c.html)`(``foci ``=`` `[`length`](https://rdrr.io/r/base/length.html)`(``d``)``, median ``=`` `[`median`](https://rdrr.io/r/stats/median.html)`(``d``)``, max ``=`` `[`max`](https://rdrr.io/r/base/Extremes.html)`(``d``)``)``)`\
-`#>       focus_status duration_days.foci duration_days.median duration_days.max`\
-`#> 1      Foco activo                  3                   14                26`\
-`#> 2    Foco inactivo                 77                   19                93`\
-`#> 3 Foco persistente                  9                  138               203`
+`#>      focus_status duration_days.foci duration_days.median duration_days.max`\
+`#> 1     Foco activo                  3                   14                26`\
+`#> 2   Foco inactivo                 77                   19                93`\
+`#> 3 Foco recurrente                  9                  138               203`
 
 ## Mapa
 
@@ -175,14 +175,14 @@ plot of chunk mapa
 
 1.  **Foco activo (rojo).** Todos sus casos iniciaron en los últimos 28
     días. Es un foco nuevo, y ahí el control tiene más que ganar.
-2.  **Foco persistente (naranja).** Todavía tiene casos en la ventana,
+2.  **Foco recurrente (naranja).** Todavía tiene casos en la ventana,
     pero empezó antes. La transmisión lleva semanas; conviene revisar
     qué control se hizo y por qué no la detuvo.
 3.  **Foco inactivo (gris).** Ningún caso en los últimos 28 días. Es
     historia: sirve para ver dónde hubo transmisión, no para planear el
     control de hoy.
 
-Un solo foco persistente que cubre casi toda la ciudad significa que las
+Un solo foco recurrente que cubre casi toda la ciudad significa que las
 cadenas del año se unieron. En ese caso, corre
 [`mp_active_foci()`](https://fdzul.github.io/densnv/reference/mp_active_foci.md)
 para separar los focos de los últimos 28 días.

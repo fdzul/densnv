@@ -56,7 +56,7 @@ required columns are:
 | active_transmission_days | 28 | Window of active transmission (days): 21 days of incubation plus one week, so that the window covers the whole last epidemiological week |
 | min_cases | 3 | Minimum cases in the space-time neighbourhood to form a focus |
 | buffer_m | 200 | Buffer around the transmission zone for control (100 m is about one block) |
-| method | “window” | “window”: only the cases of the window; “st-dbscan”: transmission chains, new and persistent foci |
+| method | “window” | “window”: only the cases of the window; “st-dbscan”: transmission chains, active and recurrent foci |
 | perm_days | 365 | Days of cases for the Knox test, Rt and ST-DBSCAN |
 | n_sim | 999 | Permutations of the Knox test |
 
@@ -288,12 +288,12 @@ generalised transmission, the action starts with an **early warning**
 `res``$``diagnostico``$``escenario`\
 `#> [1] "Transmisión focalizada con casos dispersos"`\
 `res``$``diagnostico``$``detalle`\
-`#> [1] "Incremento: 99 casos en la ventana actual y 132 en la previa; media de las 11 ventanas anteriores de 28 días (sin contar la actual ni la previa): 77.8 (razón 1.27, p = 0.012); Rt de la ventana actual: 0.82 (IC95% 0.66 a 0.99), en descenso. No."`\
-`#> [2] "Capacidad operativa: 24.8 casos por semana a trabajar (capacidad no indicada)."                                                                                                                                                                     `\
-`#> [3] "Dispersión: los casos recientes (a 400 m) cubren 16% de la localidad (umbral 50%); casos recientes en focos: 16% (umbral 90%). No dispersos en toda la localidad."                                                                                  `\
+`#> [1] "Incremento: 99 casos en la ventana actual y 132 en la previa; media por ventana de 28 días en el periodo: 77.8 (razón 1.27, p = 0.012); Rt de la ventana actual: 0.82 (IC95% 0.66 a 0.99), en descenso. No."`\
+`#> [2] "Capacidad operativa: 24.8 casos por semana a trabajar (capacidad no indicada)."                                                                                                                             `\
+`#> [3] "Dispersión: los casos recientes (a 400 m) cubren 16% de la localidad (umbral 50%); casos recientes en focos: 16% (umbral 90%). No dispersos en toda la localidad."                                          `\
 `#> [4] "Interacción espacio-temporal (Knox): Sí (RR = 1.1, p = 0.026)."`\
 `res``$``diagnostico``$``accion`\
-`#> [1] "Estrategia focalizada en las zonas de control: nebulización con máquina pesada (3 a 4 aplicaciones, una por semana), control larvario (cobertura > 85%, ICP < 3%) y termonebulización (casos de las últimas 2 semanas). Además, control alrededor de los casos aislados."`
+`#> [1] "Estrategia focalizada en las zonas de control: nebulización con máquina pesada (3 a 4 aplicaciones, una por semana), control larvario (cobertura > 85%, ICP < 3%) y termonebulización (casos de las últimas 2 semanas); priorizar los focos significativos (rojos). Además, control alrededor de los casos aislados."`
 
 ## Contrasting scenarios
 

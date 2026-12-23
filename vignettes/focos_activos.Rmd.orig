@@ -83,7 +83,7 @@ knitr::kable(data.frame(
     "Ventana de transmisión activa (días): 21 días de incubación más una semana, para que la ventana cubra toda la última semana epidemiológica",
     "Casos mínimos en la vecindad espacio-temporal para formar un foco",
     "Amortiguamiento alrededor de la zona de transmisión para el control (100 m equivalen a una manzana)",
-    "\"window\": solo los casos de la ventana; \"st-dbscan\": cadenas de transmisión, focos nuevos y persistentes",
+    "\"window\": solo los casos de la ventana; \"st-dbscan\": cadenas de transmisión, focos activos y recurrentes",
     "Días de casos para la prueba de Knox, el Rt y ST-DBSCAN",
     "Permutaciones de la prueba de Knox")))
 ```

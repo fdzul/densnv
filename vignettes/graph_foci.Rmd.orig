@@ -36,7 +36,7 @@ If case A is linked to B, and B to C, the three belong to the same **transmissio
 
 ```{r status, echo = FALSE}
 knitr::kable(data.frame(
-  status = c("Foco activo", "Foco persistente", "Foco inactivo"),
+  status = c("Foco activo", "Foco recurrente", "Foco inactivo"),
   meaning = c("All its cases have onset in the window: a new focus",
               "It has cases in the window but started before it",
               "It has no cases in the window"),
@@ -132,7 +132,7 @@ The summary gives the reference date, the number of cases, links, chains and foc
 res$summary
 ```
 
-Of the `r res$summary$cases` cases, `r res$summary$cases_in_foci` (`r round(100 * res$summary$cases_in_foci / res$summary$cases)`%) belong to one of the `r res$summary$foci` foci. On `r format(res$summary$ref_date, "%d/%m/%Y")`, `r res$summary$active` foci are active (new), `r res$summary$persistent` persistent and `r res$summary$inactive` inactive.
+Of the `r res$summary$cases` cases, `r res$summary$cases_in_foci` (`r round(100 * res$summary$cases_in_foci / res$summary$cases)`%) belong to one of the `r res$summary$foci` foci. On `r format(res$summary$ref_date, "%d/%m/%Y")`, `r res$summary$active` foci are active (new), `r res$summary$recurrent` recurrent and `r res$summary$inactive` inactive.
 
 `foci_table` describes each focus. The largest ones:
 
@@ -159,10 +159,10 @@ res$map
 ## Reading the result
 
 1. **Foco activo (red).** Every case started in the last 28 days. It is a new focus: control here has the most to gain.
-2. **Foco persistente (orange).** It still has cases in the window but started earlier. Transmission has continued for weeks; check what control was done and why it did not stop it.
+2. **Foco recurrente (orange).** It still has cases in the window but started earlier. Transmission has continued for weeks; check what control was done and why it did not stop it.
 3. **Foco inactivo (grey).** No case in the last 28 days. It is history: useful to see where transmission was, not to plan today's control.
 
-A single large persistent focus covering most of the city means that the year's chains have joined. In that case run `mp_active_foci()` to separate the foci of the last 28 days.
+A single large recurrent focus covering most of the city means that the year's chains have joined. In that case run `mp_active_foci()` to separate the foci of the last 28 days.
 
 ## Other map engines
 

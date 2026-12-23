@@ -9,7 +9,7 @@
 #'   least `min_cases` cases are transmission foci. With the window of active
 #'   transmission (the `active_transmission_days` days up to `ref_date`), a
 #'   focus is "Foco activo" when all its cases are in the window, "Foco
-#'   persistente" when it has cases in the window but started before it, and
+#'   recurrente" when it has cases in the window but started before it, and
 #'   "Foco inactivo" when it has no cases in the window. The foci, their
 #'   control areas, links and cases are drawn on an interactive map.
 #'
@@ -105,9 +105,9 @@
 #'       `last_onset`), duration in calendar days, first and last day included (`duration_days`), whether it has
 #'       cases in the window of active transmission (`cases_in_window`) and
 #'       whether it started in it (`started_in_window`), and its status
-#'       (`focus_status`: "Foco activo", "Foco persistente", "Foco inactivo").}
+#'       (`focus_status`: "Foco activo", "Foco recurrente", "Foco inactivo").}
 #'     \item{summary}{data frame with the number of cases, links, chains and
-#'       foci, and the foci by status (`active`, `persistent`, `inactive`).}
+#'       foci, and the foci by status (`active`, `recurrent`, `inactive`).}
 #'     \item{area}{sf (EPSG:4326) with the state or locality polygon(s) used
 #'       to select the cases (NULL when `cve_edo = NULL`).}
 #'   }
@@ -250,7 +250,7 @@ mp_graph_foci <- function(geocoded_dataset,
                       started_in_window = first_onset >= win_ini,
                       focus_status = dplyr::case_when(
                           cases_in_window & started_in_window ~ "Foco activo",
-                          cases_in_window ~ "Foco persistente",
+                          cases_in_window ~ "Foco recurrente",
                           TRUE ~ "Foco inactivo"))
 
     # Step 7. control area of each focus: convex hull or circles, plus ####
@@ -302,13 +302,13 @@ mp_graph_foci <- function(geocoded_dataset,
                           chains = length(size),
                           foci = length(big),
                           active = sum(foci_tab$focus_status == "Foco activo"),
-                          persistent = sum(foci_tab$focus_status == "Foco persistente"),
+                          recurrent = sum(foci_tab$focus_status == "Foco recurrente"),
                           inactive = sum(foci_tab$focus_status == "Foco inactivo"),
                           cases_in_foci = sum(!is.na(pts$focus)))
 
     # Step 10. map ####
     # only the foci, their links and their cases, so that the map stays light
-    est <- c("Foco activo", "Foco persistente", "Foco inactivo")
+    est <- c("Foco activo", "Foco recurrente", "Foco inactivo")
     lab <- est
     col_est <- stats::setNames(c("#D7191C", "#FDAE61", "#969696"), est)
     cases_f <- pts[!is.na(pts$focus), ]
@@ -533,7 +533,7 @@ mp_graph_foci <- function(geocoded_dataset,
     }
 
     message(summary$foci, " foci (", summary$active, " active, ",
-            summary$persistent, " persistent, ", summary$inactive,
+            summary$recurrent, " recurrent, ", summary$inactive,
             " inactive) from ", n, " cases and ",
             length(i), " links (", spatial_scale, " m, ", temporal_scale,
             " days); active window: ", aw, " days to ", ref_date, ".")

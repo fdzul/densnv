@@ -111,8 +111,8 @@ With the window of active transmission (the last 28 days up to the
 reference date), each focus gets a status:</p>
 <table class="table">
 <colgroup>
-<col width="22%">
-<col width="68%">
+<col width="21%">
+<col width="69%">
 <col width="9%">
 </colgroup>
 <thead><tr class="header">
@@ -128,7 +128,7 @@ focus</td>
 <td align="left">Red</td>
 </tr>
 <tr class="even">
-<td align="left">Foco persistente</td>
+<td align="left">Foco recurrente</td>
 <td align="left">It has cases in the window but started before it</td>
 <td align="left">Orange</td>
 </tr>
@@ -320,10 +320,10 @@ chains and foci, and the foci by status:</p>
 <code class="sourceCode R"><span><span class="va">res</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt;     ref_date spatial_scale temporal_scale active_transmission_days case_status</span></span>
 <span><span class="co">#&gt; 1 2024-12-30           400             21                       28         1,2</span></span>
-<span><span class="co">#&gt;   cases links chains foci active persistent inactive cases_in_foci</span></span>
-<span><span class="co">#&gt; 1  1680  4272    514   89      3          9       77          1112</span></span></code></pre></div>
+<span><span class="co">#&gt;   cases links chains foci active recurrent inactive cases_in_foci</span></span>
+<span><span class="co">#&gt; 1  1680  4272    514   89      3         9       77          1112</span></span></code></pre></div>
 <p>Of the 1680 cases, 1112 (66%) belong to one of the 89 foci. On
-30/12/2024, 3 foci are active (new), 9 persistent and 77 inactive.</p>
+30/12/2024, 3 foci are active (new), 9 recurrent and 77 inactive.</p>
 <p><code>foci_table</code> describes each focus. The largest ones:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ft</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">foci_table</span></span>
@@ -339,26 +339,26 @@ chains and foci, and the foci by status:</p>
 <span><span class="co">#&gt; 61    61       9  2024-09-29 2024-11-18            51           FALSE</span></span>
 <span><span class="co">#&gt; 2      2       8  2024-04-15 2024-05-22            38           FALSE</span></span>
 <span><span class="co">#&gt; 18    18       8  2024-07-17 2024-10-08            84           FALSE</span></span>
-<span><span class="co">#&gt;    started_in_window     focus_status</span></span>
-<span><span class="co">#&gt; 5              FALSE Foco persistente</span></span>
-<span><span class="co">#&gt; 12             FALSE Foco persistente</span></span>
-<span><span class="co">#&gt; 14             FALSE Foco persistente</span></span>
-<span><span class="co">#&gt; 22             FALSE Foco persistente</span></span>
-<span><span class="co">#&gt; 23             FALSE Foco persistente</span></span>
-<span><span class="co">#&gt; 33             FALSE    Foco inactivo</span></span>
-<span><span class="co">#&gt; 7              FALSE    Foco inactivo</span></span>
-<span><span class="co">#&gt; 61             FALSE    Foco inactivo</span></span>
-<span><span class="co">#&gt; 2              FALSE    Foco inactivo</span></span>
-<span><span class="co">#&gt; 18             FALSE    Foco inactivo</span></span></code></pre></div>
+<span><span class="co">#&gt;    started_in_window    focus_status</span></span>
+<span><span class="co">#&gt; 5              FALSE Foco recurrente</span></span>
+<span><span class="co">#&gt; 12             FALSE Foco recurrente</span></span>
+<span><span class="co">#&gt; 14             FALSE Foco recurrente</span></span>
+<span><span class="co">#&gt; 22             FALSE Foco recurrente</span></span>
+<span><span class="co">#&gt; 23             FALSE Foco recurrente</span></span>
+<span><span class="co">#&gt; 33             FALSE   Foco inactivo</span></span>
+<span><span class="co">#&gt; 7              FALSE   Foco inactivo</span></span>
+<span><span class="co">#&gt; 61             FALSE   Foco inactivo</span></span>
+<span><span class="co">#&gt; 2              FALSE   Foco inactivo</span></span>
+<span><span class="co">#&gt; 18             FALSE   Foco inactivo</span></span></code></pre></div>
 <p><code>duration_days</code> counts calendar days from the first to the
 last onset, both included. The duration of the foci by status:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">duration_days</span> <span class="op">~</span> <span class="va">focus_status</span>, data <span class="op">=</span> <span class="va">ft</span>,</span>
 <span>          FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>foci <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       focus_status duration_days.foci duration_days.median duration_days.max</span></span>
-<span><span class="co">#&gt; 1      Foco activo                  3                   14                26</span></span>
-<span><span class="co">#&gt; 2    Foco inactivo                 77                   19                93</span></span>
-<span><span class="co">#&gt; 3 Foco persistente                  9                  138               203</span></span></code></pre></div>
+<span><span class="co">#&gt;      focus_status duration_days.foci duration_days.median duration_days.max</span></span>
+<span><span class="co">#&gt; 1     Foco activo                  3                   14                26</span></span>
+<span><span class="co">#&gt; 2   Foco inactivo                 77                   19                93</span></span>
+<span><span class="co">#&gt; 3 Foco recurrente                  9                  138               203</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="map">Map<a class="anchor" aria-label="anchor" href="#map"></a>
@@ -384,15 +384,15 @@ plot of chunk map
 <strong>Foco activo (red).</strong> Every case started in the last
 28 days. It is a new focus: control here has the most to gain.</li>
 <li>
-<strong>Foco persistente (orange).</strong> It still has cases in
-the window but started earlier. Transmission has continued for weeks;
-check what control was done and why it did not stop it.</li>
+<strong>Foco recurrente (orange).</strong> It still has cases in the
+window but started earlier. Transmission has continued for weeks; check
+what control was done and why it did not stop it.</li>
 <li>
 <strong>Foco inactivo (grey).</strong> No case in the last 28 days.
 It is history: useful to see where transmission was, not to plan today’s
 control.</li>
 </ol>
-<p>A single large persistent focus covering most of the city means that
+<p>A single large recurrent focus covering most of the city means that
 the year’s chains have joined. In that case run
 <code><a href="../reference/mp_active_foci.html">mp_active_foci()</a></code> to separate the foci of the last 28
 days.</p>

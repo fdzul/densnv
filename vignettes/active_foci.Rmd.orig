@@ -85,7 +85,7 @@ knitr::kable(data.frame(
     "Window of active transmission (days): 21 days of incubation plus one week, so that the window covers the whole last epidemiological week",
     "Minimum cases in the space-time neighbourhood to form a focus",
     "Buffer around the transmission zone for control (100 m is about one block)",
-    "\"window\": only the cases of the window; \"st-dbscan\": transmission chains, new and persistent foci",
+    "\"window\": only the cases of the window; \"st-dbscan\": transmission chains, active and recurrent foci",
     "Days of cases for the Knox test, Rt and ST-DBSCAN",
     "Permutations of the Knox test")))
 ```

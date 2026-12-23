@@ -184,10 +184,11 @@ locality is used.</p></dd>
 <dd><p>space-time DBSCAN: all the cases up to `ref_date`
     are used, and two cases are neighbours if they are within
     `spatial_scale` metres AND within `temporal_scale` days. It rebuilds
-    the transmission chains, so a focus can last several weeks. Active
-    foci are those with at least one case in the last
-    `active_transmission_days` days; they are classified as new (started
-    in the window) or persistent (started before).</p></dd>
+    the transmission chains, so a focus can last several weeks. The
+    foci with active transmission are those with at least one case in
+    the last `active_transmission_days` days; they are classified as
+    "Foco activo" (started in the window) or "Foco recurrente" (started
+    before), as in [mp_graph_foci()].</p></dd>
 
 
 </dl></dd>
@@ -289,7 +290,8 @@ in `dir` (default FALSE).</p></dd>
     also printed.</p></dd>
 
   <dt>foci</dt>
-<dd><p>sf with one row per active focus: type (new/persistent),
+<dd><p>sf with one row per focus with active transmission: type
+    (`tipo`: "Foco activo" or "Foco recurrente", only with ST-DBSCAN),
     cases, recent cases (in the window), confirmed cases, Knox pairs,
     expected pairs and RR, p-value, Holm p-value and significance, first and last
     onset, duration (days), transmission and control areas (km2) and number
@@ -393,7 +395,8 @@ outbreak experts, transmission becomes generalised with:</p><ol><li><p>A sustain
 <li><p>Generalised transmission: criterion 1 and (2 or 3). Strategy:
     barrido; operativo integral (megaoperativo) if the blocks exceed the
     operational capacity.</p></li>
-<li><p>Scattered cases ("Casos dispersos"): no active foci. Strategy:
+<li><p>Scattered cases ("Casos dispersos"): no foci with active
+    transmission. Strategy:
     entomological surveillance and control around the cases.</p></li>
 <li><p>Focalised transmission: 50% or more of the recent cases in foci.
     Strategy: focalised control, prioritising the significant foci (only
@@ -478,7 +481,7 @@ zones are red.</p>
 <span class="r-in"><span><span class="va">res</span><span class="op">$</span><span class="va">diagnostico</span><span class="op">$</span><span class="va">tabla</span>       <span class="co"># scenario, criteria and action</span></span></span>
 <span class="r-in"><span><span class="va">res</span><span class="op">$</span><span class="va">diagnostico</span><span class="op">$</span><span class="va">casos_mes</span>   <span class="co"># cases by month of the period</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># space-time DBSCAN: transmission chains, new and persistent foci</span></span></span>
+<span class="r-in"><span><span class="co"># space-time DBSCAN: transmission chains, active and recurrent foci</span></span></span>
 <span class="r-in"><span><span class="va">res_st</span> <span class="op">&lt;-</span> <span class="fu">mp_active_foci</span><span class="op">(</span>geocoded_dataset <span class="op">=</span> <span class="va">z</span>,</span></span>
 <span class="r-in"><span>                         cve_edo <span class="op">=</span> <span class="st">"31"</span>,</span></span>
 <span class="r-in"><span>                         locality <span class="op">=</span> <span class="st">"Merida"</span>,</span></span>

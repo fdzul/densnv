@@ -48,10 +48,11 @@
 #'     \item{`"st-dbscan"`}{space-time DBSCAN: all the cases up to `ref_date`
 #'       are used, and two cases are neighbours if they are within
 #'       `spatial_scale` metres AND within `temporal_scale` days. It rebuilds
-#'       the transmission chains, so a focus can last several weeks. Active
-#'       foci are those with at least one case in the last
-#'       `active_transmission_days` days; they are classified as new (started
-#'       in the window) or persistent (started before).}
+#'       the transmission chains, so a focus can last several weeks. The
+#'       foci with active transmission are those with at least one case in
+#'       the last `active_transmission_days` days; they are classified as
+#'       "Foco activo" (started in the window) or "Foco recurrente" (started
+#'       before), as in [mp_graph_foci()].}
 #'   }
 #' @param n_sim number of permutations of the Knox test (default 999;
 #'   0 skips the test).
@@ -177,7 +178,8 @@
 #'   \item Generalised transmission: criterion 1 and (2 or 3). Strategy:
 #'     barrido; operativo integral (megaoperativo) if the blocks exceed the
 #'     operational capacity.
-#'   \item Scattered cases ("Casos dispersos"): no active foci. Strategy:
+#'   \item Scattered cases ("Casos dispersos"): no foci with active
+#'     transmission. Strategy:
 #'     entomological surveillance and control around the cases.
 #'   \item Focalised transmission: 50\% or more of the recent cases in foci.
 #'     Strategy: focalised control, prioritising the significant foci (only
@@ -211,7 +213,8 @@
 #' \describe{
 #'   \item{map}{interactive map (mapgl, leaflet or mapview, by `map_engine`),
 #'     also printed.}
-#'   \item{foci}{sf with one row per active focus: type (new/persistent),
+#'   \item{foci}{sf with one row per focus with active transmission: type
+#'     (`tipo`: "Foco activo" or "Foco recurrente", only with ST-DBSCAN),
 #'     cases, recent cases (in the window), confirmed cases, Knox pairs,
 #'     expected pairs and RR, p-value, Holm p-value and significance, first and last
 #'     onset, duration (days), transmission and control areas (km2) and number
@@ -294,7 +297,7 @@
 #' res$diagnostico$tabla       # scenario, criteria and action
 #' res$diagnostico$casos_mes   # cases by month of the period
 #'
-#' # space-time DBSCAN: transmission chains, new and persistent foci
+#' # space-time DBSCAN: transmission chains, active and recurrent foci
 #' res_st <- mp_active_foci(geocoded_dataset = z,
 #'                          cve_edo = "31",
 #'                          locality = "Merida",
@@ -556,7 +559,7 @@ mp_active_foci <- function(geocoded_dataset,
     zf <- z[!is.na(z$foco) & z$reciente, ]
 
     if(nrow(zf) == 0){
-        warning("No active foci between ", win_ini, " and ", ref_date, " (", min_cases,
+        warning("No foci with active transmission between ", win_ini, " and ", ref_date, " (", min_cases,
                 " or more cases within ", spatial_scale, " m",
                 if(method == "st-dbscan") paste0(" and ", temporal_scale, " days"),
                 ").")
@@ -616,9 +619,9 @@ mp_active_foci <- function(geocoded_dataset,
                              ultimo_inicio = max(onset),
                              .by = foco) |>
             dplyr::mutate(duracion_dias = as.numeric(ultimo_inicio - primer_inicio) + 1,
-                          # new/persistent only makes sense with ST-DBSCAN
+                          # active/recurrent only makes sense with ST-DBSCAN
                           tipo = if(method == "st-dbscan"){
-                              ifelse(primer_inicio >= win_ini, "Nuevo", "Persistente")
+                              ifelse(primer_inicio >= win_ini, "Foco activo", "Foco recurrente")
                           } else NA_character_)
         n_manz <- blocks_sel |>
             sf::st_drop_geometry() |>
@@ -923,7 +926,7 @@ mp_active_foci <- function(geocoded_dataset,
         foci_map <- foci |>
             dplyr::mutate(popup = paste0("<b>Foco ", foco, "</b>",
                                          ifelse(is.na(tipo), "",
-                                                paste0(" (", tolower(tipo), ")")),
+                                                paste0("<br>", tipo)),
                                          "<br>Casos: ", casos,
                                          " (recientes: ", casos_recientes,
                                          ", confirmados: ", confirmados, ")",
@@ -959,7 +962,7 @@ mp_active_foci <- function(geocoded_dataset,
     # (names = layer names)
     legs <- list(
         "Casos" = list(
-            title  = paste0("Focos activos al ", format(ref_date, "%d/%m/%Y"),
+            title  = paste0("Focos de transmisi\u00f3n activa al ", format(ref_date, "%d/%m/%Y"),
                             " (", aw, " d\u00edas)"),
             values = c("Caso en foco",
                        if(method == "st-dbscan") "Caso previo del foco",
@@ -1239,7 +1242,7 @@ mp_active_foci <- function(geocoded_dataset,
         m@map <- add_style(m@map)
     }
 
-    message(if(is.null(foci)) 0 else nrow(foci), " active foci, ",
+    message(if(is.null(foci)) 0 else nrow(foci), " foci with active transmission, ",
             nrow(zf), " of ", sum(z$reciente), " recent cases in foci, ",
             if(is.null(blocks_sel)) 0 else nrow(blocks_sel), " blocks to control ",
             "(", win_ini, " to ", ref_date, ", method = ", method, ").",

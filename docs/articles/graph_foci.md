@@ -21,11 +21,11 @@ least `min_cases` cases is a **transmission focus**. With the window of
 active transmission (the last 28 days up to the reference date), each
 focus gets a status:
 
-| status | meaning | colour |
-|:---|:---|:---|
-| Foco activo | All its cases have onset in the window: a new focus | Red |
-| Foco persistente | It has cases in the window but started before it | Orange |
-| Foco inactivo | It has no cases in the window | Grey |
+| status          | meaning                                             | colour |
+|:----------------|:----------------------------------------------------|:-------|
+| Foco activo     | All its cases have onset in the window: a new focus | Red    |
+| Foco recurrente | It has cases in the window but started before it    | Orange |
+| Foco inactivo   | It has no cases in the window                       | Grey   |
 
 The status names are in Spanish, the language of the users of the
 Mexican vector-borne disease program.
@@ -111,11 +111,11 @@ and foci, and the foci by status:
 `res``$``summary`\
 `#>     ref_date spatial_scale temporal_scale active_transmission_days case_status`\
 `#> 1 2024-12-30           400             21                       28         1,2`\
-`#>   cases links chains foci active persistent inactive cases_in_foci`\
-`#> 1  1680  4272    514   89      3          9       77          1112`
+`#>   cases links chains foci active recurrent inactive cases_in_foci`\
+`#> 1  1680  4272    514   89      3         9       77          1112`
 
 Of the 1680 cases, 1112 (66%) belong to one of the 89 foci. On
-30/12/2024, 3 foci are active (new), 9 persistent and 77 inactive.
+30/12/2024, 3 foci are active (new), 9 recurrent and 77 inactive.
 
 `foci_table` describes each focus. The largest ones:
 
@@ -133,17 +133,17 @@ Of the 1680 cases, 1112 (66%) belong to one of the 89 foci. On
 `#> 61    61       9  2024-09-29 2024-11-18            51           FALSE`\
 `#> 2      2       8  2024-04-15 2024-05-22            38           FALSE`\
 `#> 18    18       8  2024-07-17 2024-10-08            84           FALSE`\
-`#>    started_in_window     focus_status`\
-`#> 5              FALSE Foco persistente`\
-`#> 12             FALSE Foco persistente`\
-`#> 14             FALSE Foco persistente`\
-`#> 22             FALSE Foco persistente`\
-`#> 23             FALSE Foco persistente`\
-`#> 33             FALSE    Foco inactivo`\
-`#> 7              FALSE    Foco inactivo`\
-`#> 61             FALSE    Foco inactivo`\
-`#> 2              FALSE    Foco inactivo`\
-`#> 18             FALSE    Foco inactivo`
+`#>    started_in_window    focus_status`\
+`#> 5              FALSE Foco recurrente`\
+`#> 12             FALSE Foco recurrente`\
+`#> 14             FALSE Foco recurrente`\
+`#> 22             FALSE Foco recurrente`\
+`#> 23             FALSE Foco recurrente`\
+`#> 33             FALSE   Foco inactivo`\
+`#> 7              FALSE   Foco inactivo`\
+`#> 61             FALSE   Foco inactivo`\
+`#> 2              FALSE   Foco inactivo`\
+`#> 18             FALSE   Foco inactivo`
 
 `duration_days` counts calendar days from the first to the last onset,
 both included. The duration of the foci by status:
@@ -151,10 +151,10 @@ both included. The duration of the foci by status:
 \
 [`aggregate`](https://rdrr.io/r/stats/aggregate.html)`(``duration_days`` ``~`` ``focus_status``, data ``=`` ``ft``,`\
 `          FUN ``=`` ``function``(``d``)`` `[`c`](https://rdrr.io/r/base/c.html)`(``foci ``=`` `[`length`](https://rdrr.io/r/base/length.html)`(``d``)``, median ``=`` `[`median`](https://rdrr.io/r/stats/median.html)`(``d``)``, max ``=`` `[`max`](https://rdrr.io/r/base/Extremes.html)`(``d``)``)``)`\
-`#>       focus_status duration_days.foci duration_days.median duration_days.max`\
-`#> 1      Foco activo                  3                   14                26`\
-`#> 2    Foco inactivo                 77                   19                93`\
-`#> 3 Foco persistente                  9                  138               203`
+`#>      focus_status duration_days.foci duration_days.median duration_days.max`\
+`#> 1     Foco activo                  3                   14                26`\
+`#> 2   Foco inactivo                 77                   19                93`\
+`#> 3 Foco recurrente                  9                  138               203`
 
 ## Map
 
@@ -175,14 +175,14 @@ plot of chunk map
 
 1.  **Foco activo (red).** Every case started in the last 28 days. It is
     a new focus: control here has the most to gain.
-2.  **Foco persistente (orange).** It still has cases in the window but
+2.  **Foco recurrente (orange).** It still has cases in the window but
     started earlier. Transmission has continued for weeks; check what
     control was done and why it did not stop it.
 3.  **Foco inactivo (grey).** No case in the last 28 days. It is
     history: useful to see where transmission was, not to plan today’s
     control.
 
-A single large persistent focus covering most of the city means that the
+A single large recurrent focus covering most of the city means that the
 year’s chains have joined. In that case run
 [`mp_active_foci()`](https://fdzul.github.io/densnv/reference/mp_active_foci.md)
 to separate the foci of the last 28 days.

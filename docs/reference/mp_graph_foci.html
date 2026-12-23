@@ -6,7 +6,7 @@
   least `min_cases` cases are transmission foci. With the window of active
   transmission (the `active_transmission_days` days up to `ref_date`), a
   focus is "Foco activo" when all its cases are in the window, "Foco
-  persistente" when it has cases in the window but started before it, and
+  recurrente" when it has cases in the window but started before it, and
   "Foco inactivo" when it has no cases in the window. The foci, their
   control areas, links and cases are drawn on an interactive map.'><meta property="og:description" content='Links every pair of cases that are at most `spatial_scale`
   metres and at most `temporal_scale` days apart, builds an undirected
@@ -15,7 +15,7 @@
   least `min_cases` cases are transmission foci. With the window of active
   transmission (the `active_transmission_days` days up to `ref_date`), a
   focus is "Foco activo" when all its cases are in the window, "Foco
-  persistente" when it has cases in the window but started before it, and
+  recurrente" when it has cases in the window but started before it, and
   "Foco inactivo" when it has no cases in the window. The foci, their
   control areas, links and cases are drawn on an interactive map.'><meta property="og:image" content="https://fdzul.github.io/densnv/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -80,7 +80,7 @@
   least `min_cases` cases are transmission foci. With the window of active
   transmission (the `active_transmission_days` days up to `ref_date`), a
   focus is "Foco activo" when all its cases are in the window, "Foco
-  persistente" when it has cases in the window but started before it, and
+  recurrente" when it has cases in the window but started before it, and
   "Foco inactivo" when it has no cases in the window. The foci, their
   control areas, links and cases are drawn on an interactive map.</p>
     </div>
@@ -248,11 +248,11 @@ measure distances. Default EPSG:6372 (Mexico ITRF2008 / LCC).</p></dd>
       `last_onset`), duration in calendar days, first and last day included (`duration_days`), whether it has
       cases in the window of active transmission (`cases_in_window`) and
       whether it started in it (`started_in_window`), and its status
-      (`focus_status`: "Foco activo", "Foco persistente", "Foco inactivo").</p></dd>
+      (`focus_status`: "Foco activo", "Foco recurrente", "Foco inactivo").</p></dd>
 
     <dt>summary</dt>
 <dd><p>data frame with the number of cases, links, chains and
-      foci, and the foci by status (`active`, `persistent`, `inactive`).</p></dd>
+      foci, and the foci by status (`active`, `recurrent`, `inactive`).</p></dd>
 
     <dt>area</dt>
 <dd><p>sf (EPSG:4326) with the state or locality polygon(s) used

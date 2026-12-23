@@ -36,7 +36,7 @@ Si el caso A está enlazado con B, y B con C, los tres pertenecen a la misma **c
 
 ```{r estado, echo = FALSE}
 knitr::kable(data.frame(
-  estado = c("Foco activo", "Foco persistente", "Foco inactivo"),
+  estado = c("Foco activo", "Foco recurrente", "Foco inactivo"),
   significado = c("Todos sus casos iniciaron en la ventana: es un foco nuevo",
                   "Tiene casos en la ventana, pero empezó antes",
                   "No tiene casos en la ventana"),
@@ -131,7 +131,7 @@ El resumen da la fecha de referencia, el número de casos, enlaces, cadenas y fo
 res$summary
 ```
 
-De los `r res$summary$cases` casos, `r res$summary$cases_in_foci` (`r round(100 * res$summary$cases_in_foci / res$summary$cases)`%) pertenecen a alguno de los `r res$summary$foci` focos. Al `r format(res$summary$ref_date, "%d/%m/%Y")` hay `r res$summary$active` focos activos (nuevos), `r res$summary$persistent` persistentes y `r res$summary$inactive` inactivos.
+De los `r res$summary$cases` casos, `r res$summary$cases_in_foci` (`r round(100 * res$summary$cases_in_foci / res$summary$cases)`%) pertenecen a alguno de los `r res$summary$foci` focos. Al `r format(res$summary$ref_date, "%d/%m/%Y")` hay `r res$summary$active` focos activos (nuevos), `r res$summary$recurrent` recurrentes y `r res$summary$inactive` inactivos.
 
 `foci_table` describe cada foco. Los más grandes:
 
@@ -158,10 +158,10 @@ res$map
 ## Cómo leer el resultado
 
 1. **Foco activo (rojo).** Todos sus casos iniciaron en los últimos 28 días. Es un foco nuevo, y ahí el control tiene más que ganar.
-2. **Foco persistente (naranja).** Todavía tiene casos en la ventana, pero empezó antes. La transmisión lleva semanas; conviene revisar qué control se hizo y por qué no la detuvo.
+2. **Foco recurrente (naranja).** Todavía tiene casos en la ventana, pero empezó antes. La transmisión lleva semanas; conviene revisar qué control se hizo y por qué no la detuvo.
 3. **Foco inactivo (gris).** Ningún caso en los últimos 28 días. Es historia: sirve para ver dónde hubo transmisión, no para planear el control de hoy.
 
-Un solo foco persistente que cubre casi toda la ciudad significa que las cadenas del año se unieron. En ese caso, corre `mp_active_foci()` para separar los focos de los últimos 28 días.
+Un solo foco recurrente que cubre casi toda la ciudad significa que las cadenas del año se unieron. En ese caso, corre `mp_active_foci()` para separar los focos de los últimos 28 días.
 
 ## Otros motores de mapa
 

@@ -88,10 +88,11 @@ locality is used.}
   \item{`"st-dbscan"`}{space-time DBSCAN: all the cases up to `ref_date`
     are used, and two cases are neighbours if they are within
     `spatial_scale` metres AND within `temporal_scale` days. It rebuilds
-    the transmission chains, so a focus can last several weeks. Active
-    foci are those with at least one case in the last
-    `active_transmission_days` days; they are classified as new (started
-    in the window) or persistent (started before).}
+    the transmission chains, so a focus can last several weeks. The
+    foci with active transmission are those with at least one case in
+    the last `active_transmission_days` days; they are classified as
+    "Foco activo" (started in the window) or "Foco recurrente" (started
+    before), as in [mp_graph_foci()].}
 }}
 
 \item{n_sim}{number of permutations of the Knox test (default 999;
@@ -160,7 +161,8 @@ a list (invisibly) with:
 \describe{
   \item{map}{interactive map (mapgl, leaflet or mapview, by `map_engine`),
     also printed.}
-  \item{foci}{sf with one row per active focus: type (new/persistent),
+  \item{foci}{sf with one row per focus with active transmission: type
+    (`tipo`: "Foco activo" or "Foco recurrente", only with ST-DBSCAN),
     cases, recent cases (in the window), confirmed cases, Knox pairs,
     expected pairs and RR, p-value, Holm p-value and significance, first and last
     onset, duration (days), transmission and control areas (km2) and number
@@ -272,7 +274,8 @@ Scenarios (rules of thumb calibrated with 71 localities, 2026):
   \item Generalised transmission: criterion 1 and (2 or 3). Strategy:
     barrido; operativo integral (megaoperativo) if the blocks exceed the
     operational capacity.
-  \item Scattered cases ("Casos dispersos"): no active foci. Strategy:
+  \item Scattered cases ("Casos dispersos"): no foci with active
+    transmission. Strategy:
     entomological surveillance and control around the cases.
   \item Focalised transmission: 50\% or more of the recent cases in foci.
     Strategy: focalised control, prioritising the significant foci (only
@@ -336,7 +339,7 @@ abline(v = res$knox$knox, col = "red")  # observed pairs
 res$diagnostico$tabla       # scenario, criteria and action
 res$diagnostico$casos_mes   # cases by month of the period
 
-# space-time DBSCAN: transmission chains, new and persistent foci
+# space-time DBSCAN: transmission chains, active and recurrent foci
 res_st <- mp_active_foci(geocoded_dataset = z,
                          cve_edo = "31",
                          locality = "Merida",

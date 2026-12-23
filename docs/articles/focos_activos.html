@@ -204,7 +204,7 @@ para el control (100 m equivalen a una manzana)</td>
 <td align="left">method</td>
 <td align="left">“window”</td>
 <td align="left">“window”: solo los casos de la ventana; “st-dbscan”:
-cadenas de transmisión, focos nuevos y persistentes</td>
+cadenas de transmisión, focos activos y recurrentes</td>
 </tr>
 <tr class="odd">
 <td align="left">perm_days</td>
@@ -509,12 +509,12 @@ pero la transmisión no es generalizada, la acción empieza con
 <code class="sourceCode R"><span><span class="va">res</span><span class="op">$</span><span class="va">diagnostico</span><span class="op">$</span><span class="va">escenario</span></span>
 <span><span class="co">#&gt; [1] "Transmisión focalizada con casos dispersos"</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">diagnostico</span><span class="op">$</span><span class="va">detalle</span></span>
-<span><span class="co">#&gt; [1] "Incremento: 99 casos en la ventana actual y 132 en la previa; media de las 11 ventanas anteriores de 28 días (sin contar la actual ni la previa): 77.8 (razón 1.27, p = 0.012); Rt de la ventana actual: 0.82 (IC95% 0.66 a 0.99), en descenso. No."</span></span>
-<span><span class="co">#&gt; [2] "Capacidad operativa: 24.8 casos por semana a trabajar (capacidad no indicada)."                                                                                                                                                                     </span></span>
-<span><span class="co">#&gt; [3] "Dispersión: los casos recientes (a 400 m) cubren 16% de la localidad (umbral 50%); casos recientes en focos: 16% (umbral 90%). No dispersos en toda la localidad."                                                                                  </span></span>
+<span><span class="co">#&gt; [1] "Incremento: 99 casos en la ventana actual y 132 en la previa; media por ventana de 28 días en el periodo: 77.8 (razón 1.27, p = 0.012); Rt de la ventana actual: 0.82 (IC95% 0.66 a 0.99), en descenso. No."</span></span>
+<span><span class="co">#&gt; [2] "Capacidad operativa: 24.8 casos por semana a trabajar (capacidad no indicada)."                                                                                                                             </span></span>
+<span><span class="co">#&gt; [3] "Dispersión: los casos recientes (a 400 m) cubren 16% de la localidad (umbral 50%); casos recientes en focos: 16% (umbral 90%). No dispersos en toda la localidad."                                          </span></span>
 <span><span class="co">#&gt; [4] "Interacción espacio-temporal (Knox): Sí (RR = 1.1, p = 0.026)."</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">diagnostico</span><span class="op">$</span><span class="va">accion</span></span>
-<span><span class="co">#&gt; [1] "Estrategia focalizada en las zonas de control: nebulización con máquina pesada (3 a 4 aplicaciones, una por semana), control larvario (cobertura &gt; 85%, ICP &lt; 3%) y termonebulización (casos de las últimas 2 semanas). Además, control alrededor de los casos aislados."</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "Estrategia focalizada en las zonas de control: nebulización con máquina pesada (3 a 4 aplicaciones, una por semana), control larvario (cobertura &gt; 85%, ICP &lt; 3%) y termonebulización (casos de las últimas 2 semanas); priorizar los focos significativos (rojos). Además, control alrededor de los casos aislados."</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="escenarios-contrastantes">Escenarios contrastantes<a class="anchor" aria-label="anchor" href="#escenarios-contrastantes"></a>
