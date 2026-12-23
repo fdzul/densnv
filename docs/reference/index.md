@@ -24,6 +24,8 @@
   : Static Bump Map
 - [`mp_cases_loc()`](https://fdzul.github.io/densnv/reference/mp_cases_loc.md)
   : Interactive map of cases by locality
+- [`mp_graph_foci()`](https://fdzul.github.io/densnv/reference/mp_graph_foci.md)
+  : Map of the transmission foci of a space-time link graph
 - [`mp_heatmap()`](https://fdzul.github.io/densnv/reference/mp_heatmap.md)
   : The mp_heatmap function generates a heat map.
 - [`mp_heatmap_edo()`](https://fdzul.github.io/densnv/reference/mp_heatmap_edo.md)

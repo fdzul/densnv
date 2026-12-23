@@ -210,7 +210,7 @@ La curva usa ventanas semanales móviles con al menos 10 casos, y empieza `mean_
 
 De acuerdo con expertos en brotes de dengue, la transmisión pasa de focalizada a **generalizada** cuando hay:
 
-1. **Incremento sostenido y significativo:** los casos de la ventana están significativamente por arriba de la media por ventana del periodo (prueba de Poisson), la ventana previa también, y el Rt de la ventana es mayor que 1.
+1. **Incremento sostenido y significativo:** los casos de la ventana están significativamente por arriba de la media de las ventanas anteriores del periodo, sin contar la actual ni la previa (prueba de Poisson), la ventana previa también, y el Rt de la ventana es mayor que 1.
 2. **Casos que rebasan la capacidad operativa:** los casos por semana son más que `capacity_cases` (casos que las brigadas pueden trabajar por semana: la casa del caso y las de alrededor). Es información local que proporciona el programa; con `NULL` no se evalúa.
 3. **Casos dispersos en la localidad:** los círculos de `spatial_scale` metros alrededor de los casos recientes cubren `coverage_min` o más de la localidad (por defecto 40% con una ventana activa de 21 días y 50% con 28 días), o `foci_min` (90%) o más de los casos recientes están en focos.
 
@@ -221,7 +221,7 @@ knitr::kable(data.frame(
   escenario = c("Transmisión generalizada",
                 "Transmisión focalizada",
                 "Transmisión focalizada con casos dispersos",
-                "Sin focos activos",
+                "Casos dispersos",
                 "Casos insuficientes"),
   criterio = c("Incremento y (dispersión o capacidad rebasada)",
                "50% o más de los casos recientes en focos",

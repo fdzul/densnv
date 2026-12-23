@@ -57,6 +57,7 @@ The functions are grouped by prefix:
   [`mp_animated_mpo()`](https://fdzul.github.io/densnv/reference/mp_animated_mpo.md),
   [`mp_bumpmap()`](https://fdzul.github.io/densnv/reference/mp_bumpmap.md),
   [`mp_cases_loc()`](https://fdzul.github.io/densnv/reference/mp_cases_loc.md),
+  [`mp_graph_foci()`](https://fdzul.github.io/densnv/reference/mp_graph_foci.md),
   [`mp_heatmap()`](https://fdzul.github.io/densnv/reference/mp_heatmap.md),
   [`mp_heatmap_edo()`](https://fdzul.github.io/densnv/reference/mp_heatmap_edo.md),
   [`mp_serotype()`](https://fdzul.github.io/densnv/reference/mp_serotype.md)).

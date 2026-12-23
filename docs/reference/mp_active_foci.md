@@ -314,8 +314,9 @@ Diagnosis of the epidemiological scenario (\`diagnostico\`). Following
 dengue outbreak experts, transmission becomes generalised with:
 
 1.  A sustained and significant increase of the outbreak: the cases of
-    the current window are significantly above the mean per window of
-    \`active_transmission_days\` days of the period (Poisson test, p \<
+    the current window are significantly above the mean of the earlier
+    windows of \`active_transmission_days\` days of the period,
+    excluding the current and the previous window (Poisson test, p \<
     \`alpha\`), the previous window is also above that mean and the
     effective reproductive number of the current window is above 1 (Rt
     with \[rt_dengue()\]: all the cases reported in the locality,
@@ -343,11 +344,12 @@ Scenarios (rules of thumb calibrated with 71 localities, 2026):
     barrido; operativo integral (megaoperativo) if the blocks exceed the
     operational capacity.
 
-3.  No active foci. Strategy: entomological surveillance and control
-    around the cases.
+3.  Scattered cases ("Casos dispersos"): no active foci. Strategy:
+    entomological surveillance and control around the cases.
 
 4.  Focalised transmission: 50% or more of the recent cases in foci.
-    Strategy: focalised control, prioritising the significant foci.
+    Strategy: focalised control, prioritising the significant foci (only
+    when there are any).
 
 5.  Focalised transmission with dispersed cases: fewer than 50% of the
     recent cases in foci. Strategy: focalised control and control around

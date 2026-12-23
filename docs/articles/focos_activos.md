@@ -254,9 +254,10 @@ De acuerdo con expertos en brotes de dengue, la transmisión pasa de
 focalizada a **generalizada** cuando hay:
 
 1.  **Incremento sostenido y significativo:** los casos de la ventana
-    están significativamente por arriba de la media por ventana del
-    periodo (prueba de Poisson), la ventana previa también, y el Rt de
-    la ventana es mayor que 1.
+    están significativamente por arriba de la media de las ventanas
+    anteriores del periodo, sin contar la actual ni la previa (prueba de
+    Poisson), la ventana previa también, y el Rt de la ventana es mayor
+    que 1.
 2.  **Casos que rebasan la capacidad operativa:** los casos por semana
     son más que `capacity_cases` (casos que las brigadas pueden trabajar
     por semana: la casa del caso y las de alrededor). Es información
@@ -274,7 +275,7 @@ La transmisión es generalizada con el criterio 1 y, además, el 2 o el 3.
 | Transmisión generalizada | Incremento y (dispersión o capacidad rebasada) | Barrido; operativo integral (megaoperativo) si se rebasa la capacidad operativa |
 | Transmisión focalizada | 50% o más de los casos recientes en focos | Estrategia focalizada, priorizando los focos significativos |
 | Transmisión focalizada con casos dispersos | Menos de 50% de los casos recientes en focos | Estrategia focalizada y control alrededor de los casos aislados |
-| Sin focos activos | Ningún foco activo | Vigilancia entomológica y control alrededor de los casos |
+| Casos dispersos | Ningún foco activo | Vigilancia entomológica y control alrededor de los casos |
 | Casos insuficientes | Menos de 50 casos en el periodo | Vigilancia |
 
 Si hay incremento significativo con Rt **en ascenso** pero la
@@ -285,12 +286,12 @@ temprana**.
 `res``$``diagnostico``$``escenario`\
 `#> [1] "Transmisión focalizada con casos dispersos"`\
 `res``$``diagnostico``$``detalle`\
-`#> [1] "Incremento: 99 casos en la ventana actual y 132 en la previa; media por ventana de 28 días en el periodo: 77.8 (razón 1.27, p = 0.012); Rt de la ventana actual: 0.82 (IC95% 0.66 a 0.99), en descenso. No."`\
-`#> [2] "Capacidad operativa: 24.8 casos por semana a trabajar (capacidad no indicada)."                                                                                                                             `\
-`#> [3] "Dispersión: los casos recientes (a 400 m) cubren 16% de la localidad (umbral 50%); casos recientes en focos: 16% (umbral 90%). No dispersos en toda la localidad."                                          `\
+`#> [1] "Incremento: 99 casos en la ventana actual y 132 en la previa; media de las 11 ventanas anteriores de 28 días (sin contar la actual ni la previa): 77.8 (razón 1.27, p = 0.012); Rt de la ventana actual: 0.82 (IC95% 0.66 a 0.99), en descenso. No."`\
+`#> [2] "Capacidad operativa: 24.8 casos por semana a trabajar (capacidad no indicada)."                                                                                                                                                                     `\
+`#> [3] "Dispersión: los casos recientes (a 400 m) cubren 16% de la localidad (umbral 50%); casos recientes en focos: 16% (umbral 90%). No dispersos en toda la localidad."                                                                                  `\
 `#> [4] "Interacción espacio-temporal (Knox): Sí (RR = 1.1, p = 0.026)."`\
 `res``$``diagnostico``$``accion`\
-`#> [1] "Estrategia focalizada en las zonas de control: nebulización con máquina pesada (3 a 4 aplicaciones, una por semana), control larvario (cobertura > 85%, ICP < 3%) y termonebulización (casos de las últimas 2 semanas); priorizar los focos significativos (rojos). Además, control alrededor de los casos aislados."`
+`#> [1] "Estrategia focalizada en las zonas de control: nebulización con máquina pesada (3 a 4 aplicaciones, una por semana), control larvario (cobertura > 85%, ICP < 3%) y termonebulización (casos de las últimas 2 semanas). Además, control alrededor de los casos aislados."`
 
 ## Escenarios contrastantes
 

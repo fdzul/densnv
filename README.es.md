@@ -61,7 +61,7 @@ Las funciones están organizadas en grupos identificados por su prefijo:
 
 - **mp**: generan mapas estáticos, animados e interactivos
   (`mp_active_foci()`, `mp_animated_loc()`, `mp_animated_mpo()`,
-  `mp_bumpmap()`, `mp_cases_loc()`, `mp_heatmap()`, `mp_heatmap_edo()`,
+  `mp_bumpmap()`, `mp_cases_loc()`, `mp_graph_foci()`, `mp_heatmap()`, `mp_heatmap_edo()`,
   `mp_serotype()`).
 
 - **tb**: generan tablas (`tb_conf()`).

@@ -55,7 +55,7 @@ The functions are grouped by prefix:
 
 - **mp**: static, animated and interactive maps (`mp_active_foci()`,
   `mp_animated_loc()`, `mp_animated_mpo()`, `mp_bumpmap()`,
-  `mp_cases_loc()`, `mp_heatmap()`, `mp_heatmap_edo()`,
+  `mp_cases_loc()`, `mp_graph_foci()`, `mp_heatmap()`, `mp_heatmap_edo()`,
   `mp_serotype()`).
 
 - **tb**: tables (`tb_conf()`).

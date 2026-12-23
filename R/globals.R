@@ -165,5 +165,16 @@ utils::globalVariables(c(
     "xmax",
     "xmin",
     "y",
-    "Y"
+    "Y",
+    # mp_graph_foci()
+    "cases_in_window",
+    "chain",
+    "duration_days",
+    "estado",
+    "first_onset",
+    "focus",
+    "focus_status",
+    "last_onset",
+    "n_cases",
+    "started_in_window"
 ))

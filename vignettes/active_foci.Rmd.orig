@@ -212,7 +212,7 @@ The curve uses weekly sliding windows with at least 10 cases and starts `mean_si
 
 According to dengue outbreak experts, transmission becomes **generalised** with:
 
-1. **A sustained and significant increase:** the cases of the window are significantly above the mean per window of the period (Poisson test), the previous window is also above it, and the Rt of the window is above 1.
+1. **A sustained and significant increase:** the cases of the window are significantly above the mean of the earlier windows of the period, excluding the current and the previous one (Poisson test), the previous window is also above it, and the Rt of the window is above 1.
 2. **Cases that exceed the operational capacity:** the cases per week are more than `capacity_cases` (cases that the brigades can work per week: the house of the case and the houses around it). It is local information given by the program; with `NULL` it is not evaluated.
 3. **Cases dispersed over the locality:** the circles of `spatial_scale` metres around the recent cases cover `coverage_min` or more of the locality (by default 40% with an active window of 21 days and 50% with 28 days), or `foci_min` (90%) or more of the recent cases are in foci.
 
@@ -223,7 +223,7 @@ knitr::kable(data.frame(
   scenario = c("Transmisión generalizada (generalised)",
                "Transmisión focalizada (focalised)",
                "Transmisión focalizada con casos dispersos (focalised with dispersed cases)",
-               "Sin focos activos (no active foci)",
+               "Casos dispersos (scattered cases)",
                "Casos insuficientes (insufficient cases)"),
   criterion = c("Increase and (dispersion or capacity exceeded)",
                 "50% or more of the recent cases in foci",

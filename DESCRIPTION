@@ -38,6 +38,7 @@ Imports:
     grid,
     htmltools,
     htmlwidgets,
+    igraph,
     janitor,
     KernSmooth,
     leaflet,

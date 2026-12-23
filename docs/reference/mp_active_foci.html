@@ -356,8 +356,9 @@ percolate: in a dense city the permuted dates do not join more cases into
 the same pairs.</p>
 <p>Diagnosis of the epidemiological scenario (`diagnostico`). Following dengue
 outbreak experts, transmission becomes generalised with:</p><ol><li><p>A sustained and significant increase of the outbreak: the cases of
-    the current window are significantly above the mean per window of
-    `active_transmission_days` days of the period (Poisson test, p &lt;
+    the current window are significantly above the mean of the earlier
+    windows of `active_transmission_days` days of the period, excluding
+    the current and the previous window (Poisson test, p &lt;
     `alpha`), the
     previous window is also above that mean and the effective reproductive
     number of the current window is above 1 (Rt with [rt_dengue()]: all
@@ -378,10 +379,11 @@ outbreak experts, transmission becomes generalised with:</p><ol><li><p>A sustain
 <li><p>Generalised transmission: criterion 1 and (2 or 3). Strategy:
     barrido; operativo integral (megaoperativo) if the blocks exceed the
     operational capacity.</p></li>
-<li><p>No active foci. Strategy: entomological surveillance and control
-    around the cases.</p></li>
+<li><p>Scattered cases ("Casos dispersos"): no active foci. Strategy:
+    entomological surveillance and control around the cases.</p></li>
 <li><p>Focalised transmission: 50% or more of the recent cases in foci.
-    Strategy: focalised control, prioritising the significant foci.</p></li>
+    Strategy: focalised control, prioritising the significant foci (only
+    when there are any).</p></li>
 <li><p>Focalised transmission with dispersed cases: fewer than 50% of
     the recent cases in foci. Strategy: focalised control and control
     around the isolated cases.</p></li>

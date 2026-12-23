@@ -142,8 +142,9 @@
 #' outbreak experts, transmission becomes generalised with:
 #' \enumerate{
 #'   \item A sustained and significant increase of the outbreak: the cases of
-#'     the current window are significantly above the mean per window of
-#'     `active_transmission_days` days of the period (Poisson test, p <
+#'     the current window are significantly above the mean of the earlier
+#'     windows of `active_transmission_days` days of the period, excluding
+#'     the current and the previous window (Poisson test, p <
 #'     `alpha`), the
 #'     previous window is also above that mean and the effective reproductive
 #'     number of the current window is above 1 (Rt with [rt_dengue()]: all
@@ -168,10 +169,11 @@
 #'   \item Generalised transmission: criterion 1 and (2 or 3). Strategy:
 #'     barrido; operativo integral (megaoperativo) if the blocks exceed the
 #'     operational capacity.
-#'   \item No active foci. Strategy: entomological surveillance and control
-#'     around the cases.
+#'   \item Scattered cases ("Casos dispersos"): no active foci. Strategy:
+#'     entomological surveillance and control around the cases.
 #'   \item Focalised transmission: 50\% or more of the recent cases in foci.
-#'     Strategy: focalised control, prioritising the significant foci.
+#'     Strategy: focalised control, prioritising the significant foci (only
+#'     when there are any).
 #'   \item Focalised transmission with dispersed cases: fewer than 50\% of
 #'     the recent cases in foci. Strategy: focalised control and control
 #'     around the isolated cases.
@@ -733,6 +735,7 @@ mp_active_foci <- function(geocoded_dataset,
     # foci: recent cases in foci and area of the transmission zones (clipped
     # to the locality)
     n_focos <- if(is.null(foci)) 0L else nrow(foci)
+    n_signif <- if(n_focos == 0) 0L else sum(foci$significativo, na.rm = TRUE)
     pct_area <- if(is.null(transmission)) 0 else
         sum(as.numeric(sf::st_area(sf::st_intersection(
             sf::st_union(sf::st_transform(transmission, crs_m)), loc_m)))) / area_loc
@@ -747,7 +750,7 @@ mp_active_foci <- function(geocoded_dataset,
     generalizada <- incremento && (disperso || isTRUE(rebasa))
     escenario <- if(nrow(z_per) < min_casos_diag) "Casos insuficientes" else
                  if(generalizada) "Transmisi\u00f3n generalizada" else
-                 if(n_focos == 0) "Sin focos activos" else
+                 if(n_focos == 0) "Casos dispersos" else
                  if(pct_casos_focos >= umbral_focos) "Transmisi\u00f3n focalizada" else
                  "Transmisi\u00f3n focalizada con casos dispersos"
     txt_barrido <- paste0("Barrido: nebulizaci\u00f3n con m\u00e1quina pesada al 100% de la ",
@@ -763,8 +766,11 @@ mp_active_foci <- function(geocoded_dataset,
     txt_focal <- paste0("Estrategia focalizada en las zonas de control: nebulizaci\u00f3n ",
                         "con m\u00e1quina pesada (3 a 4 aplicaciones, una por semana), ",
                         "control larvario (cobertura > 85%, ICP < 3%) y ",
-                        "termonebulizaci\u00f3n (casos de las \u00faltimas 2 semanas); ",
-                        "priorizar los focos significativos (rojos).")
+                        "termonebulizaci\u00f3n (casos de las \u00faltimas 2 semanas)",
+                        if(n_signif == 0) "." else
+                        if(n_signif == 1) "; priorizar el foco significativo (rojo)." else
+                        paste0("; priorizar los ", n_signif,
+                               " focos significativos (rojos)."))
     accion <- switch(escenario,
         "Casos insuficientes" = paste0("Vigilancia: menos de ", min_casos_diag,
                                        " casos en el periodo para el diagn\u00f3stico."),
@@ -772,7 +778,7 @@ mp_active_foci <- function(geocoded_dataset,
             paste0(txt_barrido, " Si los casos por semana rebasan la capacidad ",
                    "operativa: operativo integral (indicar capacity_cases).")
         } else if(rebasa) txt_mega else txt_barrido,
-        "Sin focos activos" = paste0("Vigilancia entomol\u00f3gica (ovitrampas, ",
+        "Casos dispersos" = paste0("Vigilancia entomol\u00f3gica (ovitrampas, ",
                                      "entomovirol\u00f3gica) y control alrededor de los casos."),
         "Transmisi\u00f3n focalizada" = txt_focal,
         "Transmisi\u00f3n focalizada con casos dispersos" =
@@ -791,8 +797,9 @@ mp_active_foci <- function(geocoded_dataset,
     # detail of the criteria (printed)
     detalle <- c(
         paste0("Incremento: ", cv[1], " casos en la ventana actual y ", cv[2],
-               " en la previa; media por ventana de ", aw,
-               " d\u00edas en el periodo: ", round(base, 1),
+               " en la previa; media de las ", n_vent - 2,
+               " ventanas anteriores de ", aw, " d\u00edas (sin contar la actual ",
+               "ni la previa): ", round(base, 1),
                if(!is.na(razon)) paste0(" (raz\u00f3n ", round(razon, 2), ", p = ",
                                         signif(p_inc, 2), ")"),
                "; Rt de la ventana actual: ",
@@ -834,7 +841,7 @@ mp_active_foci <- function(geocoded_dataset,
         pct_casos_en_focos = round(100 * pct_casos_focos),
         pct_area_focos     = round(100 * pct_area, 1),
         focos              = n_focos,
-        focos_signif       = if(n_focos == 0) 0L else sum(foci$significativo, na.rm = TRUE),
+        focos_signif       = n_signif,
         manzanas           = n_manzanas,
         casos_semana       = round(casos_semana, 1),
         capacidad          = if(is.null(capacity_cases)) NA_real_ else capacity_cases,
@@ -1189,7 +1196,7 @@ mp_active_foci <- function(geocoded_dataset,
     }
 
     message(if(is.null(foci)) 0 else nrow(foci), " active foci, ",
-            nrow(zf), " of ", nrow(z), " cases in foci, ",
+            nrow(zf), " of ", sum(z$reciente), " recent cases in foci, ",
             if(is.null(blocks_sel)) 0 else nrow(blocks_sel), " blocks to control ",
             "(", win_ini, " to ", ref_date, ", method = ", method, ").",
             if(!is.null(knox)) paste0(
