@@ -14,6 +14,7 @@ mp_active_foci(
   active_transmission_days = 28,
   min_cases = 3,
   buffer_m = 200,
+  area_method = c("circles", "hull"),
   ref_date = NULL,
   method = c("window", "st-dbscan"),
   n_sim = 999,
@@ -65,6 +66,13 @@ define a focus (default 3).}
 
 \item{buffer_m}{buffer for control around the transmission zone, in metres
 (default 200; about 100 m is one block).}
+
+\item{area_method}{method that draws the transmission zone of each focus
+from its recent cases: `"circles"` (default), the union of circles of
+`spatial_scale` metres around the cases; `"hull"`, the convex hull of
+the cases plus `spatial_scale` metres. In both, `spatial_scale` is the
+flight range of the mosquito, and the control zone is the transmission
+zone plus `buffer_m`. The same methods are used by [mp_graph_foci()].}
 
 \item{ref_date}{reference date (`Date` or `"YYYY-MM-DD"`). The cases with
 onset in the `active_transmission_days` days up to this date are the
@@ -201,8 +209,10 @@ The foci are identified with the DBSCAN criterion:
     (and within `temporal_scale` days with ST-DBSCAN). Neighbouring core
     cases belong to the same focus, and non-core neighbours of a core case
     join that focus.
-  \item Transmission zone: union of circles of `spatial_scale` metres
-    around the cases of each focus in the window.
+  \item Transmission zone: with `area_method = "circles"`, the union of
+    circles of `spatial_scale` metres around the cases of each focus in
+    the window; with `"hull"`, the convex hull of those cases plus
+    `spatial_scale` metres.
   \item Control zone: transmission zone plus `buffer_m` metres. The blocks
     that intersect the control zone are selected.
 }

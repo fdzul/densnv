@@ -14,6 +14,7 @@ mp_graph_foci(
   active_transmission_days = 28,
   min_cases = 3,
   buffer_m = 200,
+  area_method = c("hull", "circles"),
   ref_date = NULL,
   map_engine = c("mapgl", "leaflet", "mapview"),
   print_map = TRUE,
@@ -64,6 +65,13 @@ cases in this window is active.}
 \item{buffer_m}{width in metres of the control area around the cases of
 each focus (default 200).}
 
+\item{area_method}{method that draws the control area of each focus from
+all its cases: `"hull"` (default), the convex hull of the cases plus
+`spatial_scale` metres; `"circles"`, the union of circles of
+`spatial_scale` metres around the cases. In both, `spatial_scale` is the
+flight range of the mosquito and `buffer_m` is added. The same methods
+are used by [mp_active_foci()].}
+
 \item{ref_date}{reference date (`Date` or `"YYYY-MM-DD"`). The cases with
 onset after it are not used. Default `NULL`, the last date of onset of
 the cases of the area.}
@@ -104,7 +112,8 @@ a list (invisibly) with:
       distance (m) and time (days).}
     \item{foci}{sf (EPSG:4326, POLYGON) with one row per focus: the
       columns of `foci_table` and the control area (convex hull of its
-      cases plus `buffer_m`).}
+      cases or circles around them, by `area_method`, plus
+      `spatial_scale` and `buffer_m`).}
     \item{foci_table}{data frame with one row per focus: focus, number of
       cases (`n_cases`), first and last date of onset (`first_onset`,
       `last_onset`), duration in calendar days, first and last day included (`duration_days`), whether it has

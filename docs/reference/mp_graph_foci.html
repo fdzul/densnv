@@ -97,6 +97,7 @@
 <span>  active_transmission_days <span class="op">=</span> <span class="fl">28</span>,</span>
 <span>  min_cases <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  buffer_m <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>  area_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hull"</span>, <span class="st">"circles"</span><span class="op">)</span>,</span>
 <span>  ref_date <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  map_engine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mapgl"</span>, <span class="st">"leaflet"</span>, <span class="st">"mapview"</span><span class="op">)</span>,</span>
 <span>  print_map <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -169,6 +170,15 @@ cases in this window is active.</p></dd>
 each focus (default 200).</p></dd>
 
 
+<dt id="arg-area-method">area_method<a class="anchor" aria-label="anchor" href="#arg-area-method"></a></dt>
+<dd><p>method that draws the control area of each focus from
+all its cases: `"hull"` (default), the convex hull of the cases plus
+`spatial_scale` metres; `"circles"`, the union of circles of
+`spatial_scale` metres around the cases. In both, `spatial_scale` is the
+flight range of the mosquito and `buffer_m` is added. The same methods
+are used by [mp_active_foci()].</p></dd>
+
+
 <dt id="arg-ref-date">ref_date<a class="anchor" aria-label="anchor" href="#arg-ref-date"></a></dt>
 <dd><p>reference date (`Date` or `"YYYY-MM-DD"`). The cases with
 onset after it are not used. Default `NULL`, the last date of onset of
@@ -229,7 +239,8 @@ measure distances. Default EPSG:6372 (Mexico ITRF2008 / LCC).</p></dd>
     <dt>foci</dt>
 <dd><p>sf (EPSG:4326, POLYGON) with one row per focus: the
       columns of `foci_table` and the control area (convex hull of its
-      cases plus `buffer_m`).</p></dd>
+      cases or circles around them, by `area_method`, plus
+      `spatial_scale` and `buffer_m`).</p></dd>
 
     <dt>foci_table</dt>
 <dd><p>data frame with one row per focus: focus, number of

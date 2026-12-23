@@ -29,6 +29,12 @@
 #'   define a focus (default 3).
 #' @param buffer_m buffer for control around the transmission zone, in metres
 #'   (default 200; about 100 m is one block).
+#' @param area_method method that draws the transmission zone of each focus
+#'   from its recent cases: `"circles"` (default), the union of circles of
+#'   `spatial_scale` metres around the cases; `"hull"`, the convex hull of
+#'   the cases plus `spatial_scale` metres. In both, `spatial_scale` is the
+#'   flight range of the mosquito, and the control zone is the transmission
+#'   zone plus `buffer_m`. The same methods are used by [mp_graph_foci()].
 #' @param ref_date reference date (`Date` or `"YYYY-MM-DD"`). The cases with
 #'   onset in the `active_transmission_days` days up to this date are the
 #'   recent cases. If NULL (default), the latest date of onset in the
@@ -108,8 +114,10 @@
 #'     (and within `temporal_scale` days with ST-DBSCAN). Neighbouring core
 #'     cases belong to the same focus, and non-core neighbours of a core case
 #'     join that focus.
-#'   \item Transmission zone: union of circles of `spatial_scale` metres
-#'     around the cases of each focus in the window.
+#'   \item Transmission zone: with `area_method = "circles"`, the union of
+#'     circles of `spatial_scale` metres around the cases of each focus in
+#'     the window; with `"hull"`, the convex hull of those cases plus
+#'     `spatial_scale` metres.
 #'   \item Control zone: transmission zone plus `buffer_m` metres. The blocks
 #'     that intersect the control zone are selected.
 #' }
@@ -321,6 +329,7 @@ mp_active_foci <- function(geocoded_dataset,
                            active_transmission_days = 28,
                            min_cases = 3,
                            buffer_m = 200,
+                           area_method = c("circles", "hull"),
                            ref_date = NULL,
                            method = c("window", "st-dbscan"),
                            n_sim = 999,
@@ -351,6 +360,7 @@ mp_active_foci <- function(geocoded_dataset,
         stop("unused argument(s): ", paste(names(dots), collapse = ", "))
     }
     method <- match.arg(method)
+    area_method <- match.arg(area_method)
     place  <- match.arg(place)
     map_engine <- match.arg(map_engine)
     need <- c("long", "lat", "ESTATUS_CASO", "FEC_INI_SIGNOS_SINT")
@@ -554,10 +564,21 @@ mp_active_foci <- function(geocoded_dataset,
         # the global Knox test does not need foci
         knox <- if(n_sim > 0) prueba_knox(zonas = NULL)$global else NULL
     } else {
-        transmission <- zf |>
-            sf::st_buffer(dist = spatial_scale) |>
-            dplyr::group_by(foco) |>
-            dplyr::summarise(.groups = "drop")      # union by focus
+        # transmission zone of each focus: circles of spatial_scale (the
+        # flight range of the mosquito) around its recent cases, or their
+        # convex hull plus spatial_scale
+        transmission <- if(area_method == "circles"){
+            zf |>
+                sf::st_buffer(dist = spatial_scale) |>
+                dplyr::group_by(foco) |>
+                dplyr::summarise(.groups = "drop")  # union by focus
+        } else {
+            zf |>
+                dplyr::group_by(foco) |>
+                dplyr::summarise(.groups = "drop") |>
+                sf::st_convex_hull() |>
+                sf::st_buffer(dist = spatial_scale)
+        }
 
         control <- transmission |>
             sf::st_buffer(dist = buffer_m)

@@ -24,6 +24,7 @@ mp_graph_foci(
   active_transmission_days = 28,
   min_cases = 3,
   buffer_m = 200,
+  area_method = c("hull", "circles"),
   ref_date = NULL,
   map_engine = c("mapgl", "leaflet", "mapview"),
   print_map = TRUE,
@@ -93,6 +94,15 @@ mp_graph_foci(
   width in metres of the control area around the cases of each focus
   (default 200).
 
+- area_method:
+
+  method that draws the control area of each focus from all its cases:
+  \`"hull"\` (default), the convex hull of the cases plus
+  \`spatial_scale\` metres; \`"circles"\`, the union of circles of
+  \`spatial_scale\` metres around the cases. In both, \`spatial_scale\`
+  is the flight range of the mosquito and \`buffer_m\` is added. The
+  same methods are used by \[mp_active_foci()\].
+
 - ref_date:
 
   reference date (\`Date\` or \`"YYYY-MM-DD"\`). The cases with onset
@@ -157,7 +167,8 @@ a list (invisibly) with:
 - foci:
 
   sf (EPSG:4326, POLYGON) with one row per focus: the columns of
-  \`foci_table\` and the control area (convex hull of its cases plus
+  \`foci_table\` and the control area (convex hull of its cases or
+  circles around them, by \`area_method\`, plus \`spatial_scale\` and
   \`buffer_m\`).
 
 - foci_table:

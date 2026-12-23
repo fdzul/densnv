@@ -42,6 +42,12 @@
 #'   (default 3).
 #' @param buffer_m width in metres of the control area around the cases of
 #'   each focus (default 200).
+#' @param area_method method that draws the control area of each focus from
+#'   all its cases: `"hull"` (default), the convex hull of the cases plus
+#'   `spatial_scale` metres; `"circles"`, the union of circles of
+#'   `spatial_scale` metres around the cases. In both, `spatial_scale` is the
+#'   flight range of the mosquito and `buffer_m` is added. The same methods
+#'   are used by [mp_active_foci()].
 #' @param ref_date reference date (`Date` or `"YYYY-MM-DD"`). The cases with
 #'   onset after it are not used. Default `NULL`, the last date of onset of
 #'   the cases of the area.
@@ -92,7 +98,8 @@
 #'       distance (m) and time (days).}
 #'     \item{foci}{sf (EPSG:4326, POLYGON) with one row per focus: the
 #'       columns of `foci_table` and the control area (convex hull of its
-#'       cases plus `buffer_m`).}
+#'       cases or circles around them, by `area_method`, plus
+#'       `spatial_scale` and `buffer_m`).}
 #'     \item{foci_table}{data frame with one row per focus: focus, number of
 #'       cases (`n_cases`), first and last date of onset (`first_onset`,
 #'       `last_onset`), duration in calendar days, first and last day included (`duration_days`), whether it has
@@ -137,6 +144,7 @@ mp_graph_foci <- function(geocoded_dataset,
                           active_transmission_days = 28,
                           min_cases = 3,
                           buffer_m = 200,
+                          area_method = c("hull", "circles"),
                           ref_date = NULL,
                           map_engine = c("mapgl", "leaflet", "mapview"),
                           print_map = TRUE,
@@ -157,6 +165,7 @@ mp_graph_foci <- function(geocoded_dataset,
         stop("unused argument(s): ", paste(names(dots), collapse = ", "))
     }
     map_engine <- match.arg(map_engine)
+    area_method <- match.arg(area_method)
     rlang::check_installed(if(map_engine == "mapview") c("mapview", "leaflet") else map_engine,
                            reason = paste0("to draw the map with map_engine = \"",
                                            map_engine, "\"."))
@@ -244,13 +253,22 @@ mp_graph_foci <- function(geocoded_dataset,
                           cases_in_window ~ "Foco persistente",
                           TRUE ~ "Foco inactivo"))
 
-    # Step 7. control area of each focus: convex hull + buffer_m ####
+    # Step 7. control area of each focus: convex hull or circles, plus ####
+    #         spatial_scale (flight range of the mosquito) and buffer_m
     if(length(big) > 0){
-        hulls <- pts[!is.na(pts$focus), ] |>
-            dplyr::group_by(focus) |>
-            dplyr::summarise(geometry = sf::st_union(geometry), .groups = "drop") |>
-            sf::st_convex_hull() |>
-            sf::st_buffer(dist = buffer_m)
+        fp <- pts[!is.na(pts$focus), ]
+        hulls <- if(area_method == "hull"){
+            fp |>
+                dplyr::group_by(focus) |>
+                dplyr::summarise(geometry = sf::st_union(geometry), .groups = "drop") |>
+                sf::st_convex_hull() |>
+                sf::st_buffer(dist = spatial_scale + buffer_m)
+        } else {
+            fp |>
+                sf::st_buffer(dist = spatial_scale + buffer_m) |>
+                dplyr::group_by(focus) |>
+                dplyr::summarise(geometry = sf::st_union(geometry), .groups = "drop")
+        }
         foci <- dplyr::left_join(hulls, foci_tab, by = "focus") |>
             sf::st_transform(crs = 4326)
     } else {
