@@ -21,6 +21,8 @@ Description: The package reads the SINAVE Vector-Borne Diseases dataset,
 License: MIT + file LICENSE
 URL: https://github.com/fdzul/densnv, https://fdzul.github.io/densnv/
 BugReports: https://github.com/fdzul/densnv/issues
+Depends:
+    R (>= 4.1.0)
 Imports:
     cowplot,
     data.table,
@@ -70,6 +72,7 @@ Suggests:
     gt,
     kableExtra,
     knitr,
+    leaflet.extras,
     rmarkdown,
     skimr
 VignetteBuilder: 
