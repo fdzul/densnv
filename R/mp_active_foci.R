@@ -966,17 +966,30 @@ mp_active_foci <- function(geocoded_dataset,
                        "Caso aislado"),
             colors = c("#B2182B",
                        if(method == "st-dbscan") "#F4A582",
-                       "#4D4D4D")),
+                       "#4D4D4D"),
+            shape  = "circle"),
         "Zona de transmisi\u00f3n" = list(
             title  = if(is.null(knox)) NULL
                      else paste0("Zona de transmisi\u00f3n (", spatial_scale, " m)"),
             values = if(is.null(knox)) paste0("Zona de transmisi\u00f3n (", spatial_scale, " m)")
                      else names(col_knox),
-            colors = if(is.null(knox)) "#D7191C" else unname(col_knox)),
+            colors = if(is.null(knox)) "#D7191C" else unname(col_knox),
+            shape  = "circle"),
+        # the patch looks as the layer is drawn: light fill with a dashed
+        # border (in mapgl through the CSS of step 6.1; in leaflet and
+        # mapview through the style of the legend colour)
         "Zona de control" = list(
-            title  = NULL,
-            values = paste0("Zona de control (+", buffer_m, " m)"),
-            colors = "#FDAE61"))
+            title  = paste0("Zona de control (+", buffer_m, " m)"),
+            values = "\u00c1rea de control",
+            colors = "#FDAE61",
+            colors_lf = "rgba(253,174,97,0.25); border: 2px dashed #F46D43; box-sizing: border-box",
+            shape  = "square"),
+        "Manzanas a controlar" = list(
+            title  = "Manzanas a controlar",
+            values = "Manzanas (INE 2020)",
+            colors = "#7F2704",
+            colors_lf = "transparent; border: 2px solid #7F2704; box-sizing: border-box",
+            shape  = "square"))
     if(is.null(foci)) legs <- legs["Casos"]
     col_grupo <- c("Caso en foco" = "#B2182B", "Caso previo del foco" = "#F4A582",
                    "Caso aislado" = "#4D4D4D")
@@ -1057,14 +1070,15 @@ mp_active_foci <- function(geocoded_dataset,
         # moves them to the right of the zoom, fullscreen and home buttons
         leg_ids <- list("Casos"                  = "casos-puntos",
                         "Zona de transmisi\u00f3n" = "transmision-fill",
-                        "Zona de control"        = "control-fill")
+                        "Zona de control"        = "control-fill",
+                        "Manzanas a controlar"   = "manzanas-borde")
         for(i in seq_along(legs)){
             nm <- names(legs)[i]
             m <- mapgl::add_categorical_legend(m,
                                                legend_title = legs[[nm]]$title,
                                                values = legs[[nm]]$values,
                                                colors = legs[[nm]]$colors,
-                                               patch_shape = "circle",
+                                               patch_shape = legs[[nm]]$shape,
                                                position = "top-left",
                                                layer_id = leg_ids[[nm]],
                                                draggable = TRUE,
@@ -1103,7 +1117,13 @@ mp_active_foci <- function(geocoded_dataset,
             ".layers-control.open {width: 180px !important;}
              .layers-control.collapsible.open .layers-list {
                  max-height: calc(100vh - 140px) !important; overflow-y: auto;}
-             .mapboxgl-legend.top-left:is(.top-left, #mapgl-no-id) {left: 40px;}")))
+             .mapboxgl-legend.top-left:is(.top-left, #mapgl-no-id) {left: 40px;}
+             .mapboxgl-legend[data-layer-id='control-fill'] .legend-color {
+                 background-color: rgba(253,174,97,0.25) !important;
+                 border: 2px dashed #F46D43; box-sizing: border-box;}
+             .mapboxgl-legend[data-layer-id='manzanas-borde'] .legend-color {
+                 background-color: transparent !important;
+                 border: 2px solid #7F2704; box-sizing: border-box;}")))
     }
 
     # Step 6.2. leaflet and mapview: same basemaps, layers, colours and legend ####
@@ -1129,7 +1149,9 @@ mp_active_foci <- function(geocoded_dataset,
             # one legend per layer (group), shown and hidden with its layer
             for(nm in names(legs)){
                 lf <- leaflet::addLegend(lf, position = "topleft",
-                                         colors = legs[[nm]]$colors,
+                                         colors = if(is.null(legs[[nm]]$colors_lf))
+                                                      legs[[nm]]$colors
+                                                  else legs[[nm]]$colors_lf,
                                          labels = legs[[nm]]$values,
                                          title = legs[[nm]]$title,
                                          opacity = 1, group = nm)
