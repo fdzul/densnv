@@ -1,0 +1,172 @@
+---
+title: "Transmission foci from the space-time link graph"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Transmission foci from the space-time link graph}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!-- Precomputed vignette. Edit graph_foci.Rmd.orig (not the .Rmd) and rebuild
+     from the vignettes/ folder:
+     knitr::knit("graph_foci.Rmd.orig", "graph_foci.Rmd")
+     It uses the simulated dataset denhotspots::sim_dengue, so the map with
+     the cases can be published. Never knit it with SINAVE data. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE,
+  fig.path = "figures/graph-",
+  fig.width = 7,
+  fig.height = 5,
+  out.width = "100%"
+)
+```
+
+[Versión en español](focos_grafo.html)
+
+## Introduction
+
+Two dengue cases are linked when they are close enough in space and time for one to have infected the other through the mosquito: at most 400 m apart, the flight range of *Aedes aegypti*, and at most 21 days apart in their onset of symptoms, the intrinsic plus extrinsic incubation periods. This is the rule of the Knox test.
+
+If case A is linked to B, and B to C, the three belong to the same **transmission chain**, even when A and C are farther apart than 400 m or 21 days. `mp_graph_foci()` builds a graph with the cases as vertices and the links as edges, and takes each connected component of the graph as a chain. A chain with at least `min_cases` cases is a **transmission focus**. With the window of active transmission (the last 28 days up to the reference date), each focus gets a status:
+
+```{r status, echo = FALSE}
+knitr::kable(data.frame(
+  status = c("Foco activo", "Foco persistente", "Foco inactivo"),
+  meaning = c("All its cases have onset in the window: a new focus",
+              "It has cases in the window but started before it",
+              "It has no cases in the window"),
+  colour = c("Red", "Orange", "Grey")
+))
+```
+
+The status names are in Spanish, the language of the users of the Mexican vector-borne disease program.
+
+### How it differs from the other space-time functions
+
+```{r compare, echo = FALSE}
+knitr::kable(data.frame(
+  `function` = c("denhotspots::transmission_chains_map()",
+                 "densnv::mp_graph_foci()",
+                 "densnv::mp_active_foci()"),
+  question = c("Is there space-time interaction, and where are the links?",
+               "Which chains do the linked cases form, and which are still active?",
+               "Where are the active foci today, and which blocks must be treated?"),
+  method = c("Global Knox test; draws each linked pair",
+             "Connected components of the link graph (single linkage)",
+             "DBSCAN or ST-DBSCAN (density), Knox test by focus, Rt and scenario"),
+  check.names = FALSE
+))
+```
+
+Linking is transitive, so chains can grow: with a whole year of cases in an endemic locality, many chains join into one large focus. `mp_graph_foci()` shows the history of each focus (when it started, how long it lasted, whether it is still active). To separate the foci of the moment and decide where to act, use `mp_active_foci()`.
+
+```{r setup}
+library(densnv)
+```
+
+## Data
+
+The example uses `sim_dengue`, a simulated dataset of the **denhotspots** package with the structure of the SINAVE geocoded dataset (Guadalajara metropolitan area, 2019–2024). Only the cases of 2024 are used. The required columns are:
+
+```{r columns, echo = FALSE}
+knitr::kable(data.frame(
+  column = c("long, lat", "ESTATUS_CASO", "FEC_INI_SIGNOS_SINT"),
+  use = c("Coordinates of the address (EPSG:4326)",
+          "Case status: 1 probable, 2 confirmed, 3 discarded",
+          "Date of onset of symptoms")
+))
+```
+
+```{r data}
+x <- subset(denhotspots::sim_dengue, ANO == 2024)
+nrow(x)
+table(x$ESTATUS_CASO)
+```
+
+## Arguments
+
+```{r args, echo = FALSE}
+knitr::kable(data.frame(
+  argument = c("cve_edo, locality", "case_status", "spatial_scale",
+               "temporal_scale", "active_transmission_days", "min_cases",
+               "buffer_m", "ref_date", "map_engine"),
+  default = c("NULL, NULL", "c(1, 2)", "400", "21", "28", "3", "200",
+              "NULL", "\"mapgl\""),
+  meaning = c("State and locality whose cases are used (NULL: all the cases)",
+              "Probable (1) and confirmed (2) cases",
+              "Maximum distance between linked cases (m)",
+              "Maximum time between the onsets of linked cases (days)",
+              "Window of active transmission up to ref_date (days)",
+              "Minimum cases of a chain to be a focus",
+              "Control area around the cases of each focus (m)",
+              "Reference date (NULL: last date of onset)",
+              "\"mapgl\", \"leaflet\" or \"mapview\"")
+))
+```
+
+With SINAVE data, `cve_edo` and `locality` select the cases of a state or a locality (for example `cve_edo = "14"` and `locality = c("Guadalajara", "Zapopan", "Tlaquepaque", "Tonala")`). The simulated dataset already covers one area, so here `cve_edo = NULL`.
+
+## Foci of 2024
+
+```{r run}
+res <- mp_graph_foci(geocoded_dataset = x,
+                     cve_edo = NULL,
+                     case_status = c(1, 2),
+                     spatial_scale = 400,
+                     temporal_scale = 21,
+                     active_transmission_days = 28,
+                     min_cases = 3,
+                     buffer_m = 200,
+                     map_engine = "mapgl",
+                     print_map = FALSE)
+```
+
+The summary gives the reference date, the number of cases, links, chains and foci, and the foci by status:
+
+```{r summary}
+res$summary
+```
+
+Of the `r res$summary$cases` cases, `r res$summary$cases_in_foci` (`r round(100 * res$summary$cases_in_foci / res$summary$cases)`%) belong to one of the `r res$summary$foci` foci. On `r format(res$summary$ref_date, "%d/%m/%Y")`, `r res$summary$active` foci are active (new), `r res$summary$persistent` persistent and `r res$summary$inactive` inactive.
+
+`foci_table` describes each focus. The largest ones:
+
+```{r table}
+ft <- res$foci_table
+head(ft[order(-ft$n_cases), ], 10)
+```
+
+`duration_days` counts calendar days from the first to the last onset, both included. The duration of the foci by status:
+
+```{r duration}
+aggregate(duration_days ~ focus_status, data = ft,
+          FUN = function(d) c(foci = length(d), median = median(d), max = max(d)))
+```
+
+## Map
+
+The map shows only the foci, their links and their cases, coloured by the status of the focus. The cases outside foci are not drawn, so the map stays light with many cases. The image shows the map as it opens. In R the map is interactive: each layer can be turned on and off, its legend goes with it, and each case and focus has a popup.
+
+```{r map}
+res$map
+```
+
+## Reading the result
+
+1. **Foco activo (red).** Every case started in the last 28 days. It is a new focus: control here has the most to gain.
+2. **Foco persistente (orange).** It still has cases in the window but started earlier. Transmission has continued for weeks; check what control was done and why it did not stop it.
+3. **Foco inactivo (grey).** No case in the last 28 days. It is history: useful to see where transmission was, not to plan today's control.
+
+A single large persistent focus covering most of the city means that the year's chains have joined. In that case run `mp_active_foci()` to separate the foci of the last 28 days.
+
+## Other map engines
+
+```{r engines, eval = FALSE}
+res_leaflet <- mp_graph_foci(x, cve_edo = NULL, map_engine = "leaflet")
+res_mapview <- mp_graph_foci(x, cve_edo = NULL, map_engine = "mapview")
+```

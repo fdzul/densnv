@@ -16,6 +16,8 @@
   dengue](https://fdzul.github.io/densnv/articles/reproduction_number.md):
 - [Active transmission foci and epidemiological
   scenarios](https://fdzul.github.io/densnv/articles/active_foci.md):
+- [Transmission foci from the space-time link
+  graph](https://fdzul.github.io/densnv/articles/graph_foci.md):
 
 ### Español
 
@@ -33,3 +35,5 @@
   dengue](https://fdzul.github.io/densnv/articles/numero_reproductivo.md):
 - [Focos de transmisión activa y escenarios
   epidemiológicos](https://fdzul.github.io/densnv/articles/focos_activos.md):
+- [Focos de transmisión con el grafo de enlaces
+  espacio-temporales](https://fdzul.github.io/densnv/articles/focos_grafo.md):

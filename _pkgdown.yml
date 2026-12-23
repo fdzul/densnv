@@ -13,6 +13,7 @@ articles:
       - animated_maps
       - reproduction_number
       - active_foci
+      - graph_foci
   - title: Español
     navbar: Español
     contents:
@@ -23,3 +24,4 @@ articles:
       - mapas_animados
       - numero_reproductivo
       - focos_activos
+      - focos_grafo

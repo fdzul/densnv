@@ -164,11 +164,11 @@ a list (invisibly) with:
 
   data frame with one row per focus: focus, number of cases
   (\`n_cases\`), first and last date of onset (\`first_onset\`,
-  \`last_onset\`), duration in days (\`duration_days\`), whether it has
-  cases in the window of active transmission (\`cases_in_window\`) and
-  whether it started in it (\`started_in_window\`), and its status
-  (\`focus_status\`: "Foco activo", "Foco persistente", "Foco
-  inactivo").
+  \`last_onset\`), duration in calendar days, first and last day
+  included (\`duration_days\`), whether it has cases in the window of
+  active transmission (\`cases_in_window\`) and whether it started in it
+  (\`started_in_window\`), and its status (\`focus_status\`: "Foco
+  activo", "Foco persistente", "Foco inactivo").
 
 - summary:
 
